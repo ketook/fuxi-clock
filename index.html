@@ -970,7 +970,7 @@ const halo = el("circle", { cx: CX, cy: CY, r: 262, fill: "url(#haloGrad)", opac
 el("circle", { cx: CX, cy: CY, r: 492, fill: "none", stroke: "rgba(244,243,239,.22)", "stroke-width": 1 });
 /* 四方外缘色弧：北玄武（上）、东青龙（右）、南朱雀（下）、西白虎（左） */
 for (let q = 0; q < 4; q++) {
-  el("path", { d: arcPath(490, 495, q * 90 - 44, q * 90 + 44), fill: DIR[q], opacity: .80 }, svg);
+  el("path", { d: arcPath(491.5, 493.5, q * 90 - 44, q * 90 + 44), fill: DIR[q], opacity: .80 }, svg);
 }
 const gCal = el("g", {}), gClock = el("g", {}), gDynCal = el("g", {}), gDynClock = el("g", {}), gCrown = el("g", {});
 

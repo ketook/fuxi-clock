@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fuxi-clock.pages.dev/sitemap.xml

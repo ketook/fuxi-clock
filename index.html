@@ -994,10 +994,10 @@ for (let i = 0; i < 64; i++) {
     lineEls.push(els);
   }
   hexLineEls.push(lineEls); hexGroups.push(g);
-  /* 每卦内侧小号卦名（沿圆周切线排布，四正卦略大加粗） */
+  /* 每卦内侧小号卦名（全圈统一沿圆周切线排布，字顶朝向外侧卦象；四正卦略大加粗） */
   const isZheng = i % 16 === 0;
   const [nx, ny] = pt(419, aC);
-  let nrot = aC; if (aC > 90 && aC < 270) nrot += 180;
+  const nrot = aC;
   el("text", {
     x: nx, y: ny + (isZheng ? 4.2 : 3.4), fill: DIR[qOf(aC)],
     "font-size": isZheng ? 12.5 : 10.2, "font-weight": isZheng ? 700 : 400,

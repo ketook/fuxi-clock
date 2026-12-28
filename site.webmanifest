@@ -1,0 +1,15 @@
+{
+  "name": "伏羲钟 · 望舒月鉴",
+  "short_name": "伏羲钟",
+  "description": "依张远山《伏羲之道》复原的先天六十四卦历法钟：分卦值日、二十四节气、七十二候、真实月相。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e1a21",
+  "theme_color": "#13232c",
+  "icons": [
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

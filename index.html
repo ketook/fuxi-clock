@@ -300,6 +300,8 @@ body.night .panel{opacity:.96}
 @media (hover:none){.dl-btn:active .dl-tip{opacity:1;visibility:visible;transform:none}}
 /* 版权徽标：右下角小 Logo，悬停显示版权信息，点击访问可途科技官网 */
 .ketoo-wrap{position:relative;display:flex;align-items:center;justify-content:flex-end}
+/* 桥接悬停热区：填满 Logo 与上方版权卡牌之间的空隙，鼠标上移时卡牌不消失 */
+.ketoo-wrap::after{content:"";position:absolute;left:-6px;right:-6px;bottom:100%;height:11px}
 .ketoo{position:relative;display:inline-flex;align-items:center;padding:2px 3px;
   line-height:0;text-decoration:none;opacity:.55;
   transition:opacity .25s,transform .25s,filter .25s;-webkit-tap-highlight-color:transparent}
@@ -313,7 +315,8 @@ body.night .panel{opacity:.96}
   font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
   font-size:12px;line-height:1.75;letter-spacing:.04em;text-align:left;white-space:normal;
   opacity:0;visibility:hidden;transform:translateY(4px);
-  transition:opacity .22s,transform .22s,visibility .22s;pointer-events:none;
+  transition:opacity .22s,transform .22s,visibility .22s;pointer-events:auto;cursor:pointer;
+  text-decoration:none;
   box-shadow:0 8px 26px rgba(0,0,0,.55)}
 .ketoo-tip b{color:var(--gold);font-weight:700}
 .ketoo-tip .t-line{display:block;color:rgba(244,243,239,.80)}
@@ -402,11 +405,11 @@ body.night .panel{opacity:.96}
     <a class="ketoo" href="https://www.ketoo.top" target="_blank" rel="noopener" aria-label="可途科技出品 · 伏羲钟版权信息，点击访问可途科技官网 www.ketoo.top" aria-describedby="ketoo-tip">
       <img src="assets/ketoo-logo-white.png" alt="可途科技 Ketoo" width="350" height="165" decoding="async">
     </a>
-    <span class="ketoo-tip" id="ketoo-tip" role="tooltip">
-      <b>© <span id="ketoo-year">2026</span> 可途科技</b> 保留所有权利
+    <a class="ketoo-tip" id="ketoo-tip" href="https://www.ketoo.top" target="_blank" rel="noopener" aria-label="可途科技官网 www.ketoo.top">
       <span class="t-line">伏羲钟 · 望舒月鉴 —— 依张远山《伏羲之道》伏羲卦序复原的先天六十四卦值卦图</span>
+      <b>© <span id="ketoo-year">2026</span> 可途科技</b> 保留所有权利
       <span class="t-go">点击访问官网 www.ketoo.top ↗</span>
-    </span>
+    </a>
   </div>
 </div>
 <script>
@@ -936,7 +939,7 @@ const TH = THEMES[themeKey];
 })();
 const DIR = TH.dir;
 const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
-const DIR_A = DIR.map((c, i) => hexA(c, i === 3 ? .80 : i === 0 ? .55 : .68)); // 四季卦象环：北方（灰白）适度淡显
+const DIR_A = DIR.map((c, i) => hexA(c, i === 0 ? .55 : .75)); // 四季卦象环：冬（北）淡显，春夏秋统一 75%
 const qOf = a => Math.floor(((((a % 360) + 360) % 360) + 45) % 360 / 90);
 const GOLD = TH.gold, RED_HI = TH.redhi, MOON_HI = TH.moonhi;
 const baseHex = i => DIR_A[qOf(i * 5.625)];
@@ -996,13 +999,14 @@ for (let i = 0; i < 64; i++) {
   hexLineEls.push(lineEls); hexGroups.push(g);
   /* 每卦内侧小号卦名（全圈统一沿圆周切线排布，字顶朝向外侧卦象；四正卦略大加粗） */
   const isZheng = i % 16 === 0;
+  const q = qOf(aC);
   const [nx, ny] = pt(419, aC);
   const nrot = aC;
   el("text", {
-    x: nx, y: ny + (isZheng ? 4.2 : 3.4), fill: DIR[qOf(aC)],
+    x: nx, y: ny + (isZheng ? 4.2 : 3.4), fill: DIR[q],
     "font-size": isZheng ? 12.5 : 10.2, "font-weight": isZheng ? 700 : 400,
     "letter-spacing": .4, "text-anchor": "middle",
-    opacity: isZheng ? .95 : .74,
+    opacity: q === 0 ? (isZheng ? .95 : .74) : .75,
     transform: `rotate(${nrot} ${nx} ${ny})`
   }, gCal).textContent = HEX[i].n;
 }
@@ -1025,7 +1029,7 @@ for (let k = 0; k < 24; k++) {
   }
   const [tx, ty] = pt(370, a);
   let rot = a; if (a > 90 && a < 270) rot += 180;
-  const fill = DIR[q], op = q === 0 ? (major ? .72 : .50) : (major ? 1 : .78); // 北方灰白：略低于其余三方
+  const fill = DIR[q], op = q === 0 ? (major ? .72 : .50) : .75; // 北方灰白略淡，春夏秋统一 75%
   const t = el("text", { x: tx, y: ty + 5, fill, opacity: op, "font-size": major ? 18 : 14.5, "font-weight": major ? 700 : 400, "text-anchor": "middle", transform: `rotate(${rot} ${tx} ${ty})` }, gCal);
   t.textContent = TM[k];
   termLabels.push(t); termBaseFill.push(fill); termBaseOp.push(op);
@@ -1173,7 +1177,7 @@ function setCrown(s) {
         const l = el("line", { x1, x2, y1: yPos, y2: yPos, stroke: col, "stroke-width": 6.4, "stroke-linecap": "round" }, crownHex);
         if (cur) l.setAttribute("class", "breathe");
       };
-      if (yang) add(CX - 52, CX + 52); else { add(CX - 52, CX - 14); add(CX + 14, CX + 52); }
+      if (yang) add(CX - 52, CX + 52); else { add(CX - 52, CX - 12); add(CX + 12, CX + 52); }
     }
     if (s.vKind === "zheng") crownMark.setAttribute("visibility", "hidden");
     else {
@@ -1337,14 +1341,15 @@ function paintRing(s) {
     const base = baseHex(i);
     for (let y = 0; y < 6; y++) for (const l of hexLineEls[i][y]) {
       l.setAttribute("stroke", base); l.setAttribute("stroke-width", 2.7); l.style.filter = "";
+      l.classList.remove("breathe"); // 换卦时清除旧卦残留的呼吸动画，避免全圈上爻累积闪烁
     }
   }
   const i = s.vRing, aC = i * 5.625;
   const seasonQ = qOf(s.vRing * 5.625); // 当前卦所属四季方位 → 同色系衬托（提亮，避免与墨灰卦象混在一起）
   const bgCol = lighten(DIR[seasonQ], .45);
-  hexSector.setAttribute("d", arcPath(420, 486, aC - 2.3, aC + 2.3));
+  hexSector.setAttribute("d", arcPath(428, 481, aC - 2.3, aC + 2.3)); // 内圈避开 r=419 卦名，外圈内收，仅包住卦象
   hexSector.setAttribute("fill", bgCol);
-  hexSector.setAttribute("opacity", ".15"); // 当前值卦底衬：再淡一些，仅作微弱衬托
+  hexSector.setAttribute("opacity", ".10"); // 当前值卦底衬：更淡，仅作微弱衬托
   hs0.setAttribute("stop-color", bgCol);
   hs1.setAttribute("stop-color", bgCol);
   for (let y = 0; y < 6; y++) {

@@ -1070,31 +1070,31 @@ for (let j = 0; j < 8; j++) {
   el("text", { x: lx, y: ly + 3.5, fill: "rgba(244,243,239,.62)", "font-size": 10.5, "text-anchor": "middle", transform: `rotate(${rot} ${lx} ${ly})` }, gCal).textContent = n;
 });
 
-/* ---------- 内圈：小时环（24 小时）+ 十二时辰（随小时环同步）：子/0 时居正上，午/12 时居正下
+/* ---------- 内圈：24 小时数字（内）+ 十二时辰环（外，与小时同步）：子/0 时居正上，午/12 时居正下
    时辰环配色取西方·白虎色，仅以间隔明暗区分十二时辰 ---------- */
 for (let i = 0; i < 12; i++) {
   const a0 = i * 30 - 15;
-  el("path", { d: arcPath(204, 236, a0 + .4, a0 + 29.6), fill: DIR[3], opacity: i % 2 ? .05 : .11 }, gClock);
+  el("path", { d: arcPath(242, 264, a0 + .4, a0 + 29.6), fill: DIR[3], opacity: i % 2 ? .05 : .11 }, gClock);
 }
-/* 时辰内刻度：整时（每个时辰中点，较长）与半小时（较短）细刻度线，每 30 分钟一格 */
+/* 时辰内刻度：整时（每小时，较长）与半小时（较短）细刻度线，每 30 分钟一格 */
 for (let k = 0; k < 48; k++) {
   const a = k * 7.5, whole = k % 2 === 0;
-  const [x1, y1] = pt(205, a), [x2, y2] = pt(whole ? 216.5 : 209.5, a);
+  const [x1, y1] = pt(243, a), [x2, y2] = pt(whole ? 249.5 : 246, a);
   el("line", { x1, y1, x2, y2, stroke: `rgba(244,243,239,${whole ? ".60" : ".34"})`, "stroke-width": whole ? 1.5 : 1.1, "stroke-linecap": "round" }, gClock);
 }
 /* 时辰文字统一霜白（不随四季变色），当前时辰以米金加粗发光标出 */
 const scLabels = [], scBaseFill = [], scBaseOp = [];
 for (let i = 0; i < 12; i++) {
-  const [tx, ty] = pt(224, i * 30);
+  const [tx, ty] = pt(255, i * 30);
   const fill = "#f4f3ef", op = .82;
-  const t = el("text", { x: tx, y: ty + 4.5, fill, opacity: op, "font-size": 13.5, "text-anchor": "middle" }, gClock);
+  const t = el("text", { x: tx, y: ty + 4, fill, opacity: op, "font-size": 12.5, "text-anchor": "middle" }, gClock);
   t.textContent = ZHI[i]; scLabels.push(t); scBaseFill.push(fill); scBaseOp.push(op);
 }
 /* 24 小时数字（0 居正上，顺时针 1…23）：统一霜白，0/6/12/18 米金强调，当前小时朱砂高亮 */
 const hourLabels = [], hourBaseFill = [], hourBaseWeight = [], hourBaseOp = [];
 for (let h = 0; h < 24; h++) {
   const a = h * 15, card = h % 6 === 0;
-  const [tx, ty] = pt(255, a);
+  const [tx, ty] = pt(220, a);
   const fill = card ? GOLD : "rgba(244,243,239,.88)", op = card ? 1 : .86, fw = card ? 700 : 600;
   const t = el("text", { x: tx, y: ty + (card ? 9 : 7.5), fill, opacity: op, "font-size": card ? 26 : 22, "font-weight": fw, "text-anchor": "middle" }, gClock);
   t.textContent = h;
@@ -1154,7 +1154,7 @@ bindTip(moonDot, "月相环：圆点示当前月相位置（朔居上、望居�
 const scArc = el("path", { fill: MOON_HI, opacity: .16 }, gDynClock);
 bindTip(scArc, "十二时辰环：每格一个时辰（2 小时），高亮弧为当前时辰");
 /* 当前时刻标记：向心小竖条（沿半径方向，从时辰环内缘向外延展，不超出时辰环；绘于时辰文字之下） */
-const hourTick = el("line", { x1: CX, y1: CY - 205, x2: CX, y2: CY - 233, stroke: MOON_HI, "stroke-width": 2.2, "stroke-linecap": "round" }, gClock);
+const hourTick = el("line", { x1: CX, y1: CY - 242, x2: CX, y2: CY - 264, stroke: MOON_HI, "stroke-width": 2.2, "stroke-linecap": "round" }, gClock);
 gClock.insertBefore(hourTick, scLabels[0]);
 hourTick.style.filter = "drop-shadow(0 0 6px rgba(244,243,239,.9))";
 bindTip(hourTick, "24 小时环：向心小竖条为当前时刻（0 时居上，顺时针一周 24 小时）");
@@ -1569,7 +1569,7 @@ function tick() {
     if (lastSc >= 0) {
       const l = scLabels[lastSc]; l.setAttribute("fill", scBaseFill[lastSc]); l.setAttribute("opacity", scBaseOp[lastSc]); l.setAttribute("font-weight", 400); l.style.filter = "";
     }
-    scArc.setAttribute("d", arcPath(204, 236, sc * 30 - 14.5, sc * 30 + 14.5));
+    scArc.setAttribute("d", arcPath(242, 264, sc * 30 - 14.5, sc * 30 + 14.5));
     const l = scLabels[sc]; l.setAttribute("fill", GOLD); l.setAttribute("opacity", 1); l.setAttribute("font-weight", 700);
     l.style.filter = "drop-shadow(0 0 6px rgba(216,181,106,.9))";
     lastSc = sc;

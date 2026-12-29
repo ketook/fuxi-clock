@@ -1101,16 +1101,16 @@ for (let h = 0; h < 24; h++) {
   hourLabels.push(t); hourBaseFill.push(fill); hourBaseWeight.push(fw); hourBaseOp.push(op);
 }
 
-/* ---------- 外圈：分钟环——每分钟一个数字（0–59）；四正 0/15/30/45 米金加大一号，5 分整稍大；全环 360 根秒线（每根 10 秒） ---------- */
+/* ---------- 外圈：分钟环——每分钟一个数字（0–59）；四正 0/15/30/45 米金加大一号，其余统一 13px 霜白（与 5 分整一致）；全环 360 根秒线（每根 10 秒） ---------- */
 const minNums = [];
 for (let m = 0; m < 60; m++) {
-  const a = m * 6, four = m % 15 === 0, five = m % 5 === 0;
+  const a = m * 6, four = m % 15 === 0;
   const [tx, ty] = pt(307, a);
-  const fs = four ? 17 : five ? 13 : 10;
+  const fs = four ? 17 : 13;
   const t = el("text", {
     x: tx, y: ty + fs * .38,
-    fill: four ? GOLD : five ? "rgba(244,243,239,.80)" : "rgba(244,243,239,.62)",
-    opacity: four ? .95 : five ? .80 : .60,
+    fill: four ? GOLD : "rgba(244,243,239,.80)",
+    opacity: four ? .95 : .80,
     "font-size": fs, "font-weight": four ? 700 : 400, "text-anchor": "middle"
   }, gClock);
   t.textContent = m;

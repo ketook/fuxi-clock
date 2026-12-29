@@ -1078,12 +1078,18 @@ for (let h = 0; h < 24; h++) {
   hourLabels.push(t); hourBaseFill.push(fill); hourBaseWeight.push(fw); hourBaseOp.push(op);
 }
 
-/* ---------- 外圈：分钟环——数字每 5 分钟一格（统一霜白，0/15/30/45 米金强调）；全环 360 根秒线（每根 10 秒） ---------- */
+/* ---------- 外圈：分钟环——每分钟一个数字（0–59）；四正 0/15/30/45 米金加大一号，5 分整稍大；全环 360 根秒线（每根 10 秒） ---------- */
 const minNums = [];
-for (let m = 0; m < 60; m += 5) {
-  const a = m * 6, big = m % 15 === 0;
+for (let m = 0; m < 60; m++) {
+  const a = m * 6, four = m % 15 === 0, five = m % 5 === 0;
   const [tx, ty] = pt(307, a);
-  const t = el("text", { x: tx, y: ty + 5, fill: big ? GOLD : "rgba(244,243,239,.80)", opacity: big ? .95 : .80, "font-size": big ? 15 : 13, "font-weight": big ? 700 : 400, "text-anchor": "middle" }, gClock);
+  const fs = four ? 17 : five ? 13 : 10;
+  const t = el("text", {
+    x: tx, y: ty + fs * .38,
+    fill: four ? GOLD : five ? "rgba(244,243,239,.80)" : "rgba(244,243,239,.62)",
+    opacity: four ? .95 : five ? .80 : .60,
+    "font-size": fs, "font-weight": four ? 700 : 400, "text-anchor": "middle"
+  }, gClock);
   t.textContent = m;
   minNums.push(t);
 }
@@ -1130,7 +1136,7 @@ gClock.insertBefore(hourTick, scLabels[0]);
 hourTick.style.filter = "drop-shadow(0 0 6px rgba(244,243,239,.9))";
 bindTip(hourTick, "24 小时环：向心小竖条为当前时刻（0 时居上，顺时针一周 24 小时）");
 const minArc = el("path", { fill: "none", "pointer-events": "all" }, gDynClock); // 仅作悬停热区，不显示底色块
-bindTip(minArc, "分钟环：数字每 5 分钟一格；全环 360 根秒线（每根 10 秒），本小时已过的保持微亮，满一小时重置");
+bindTip(minArc, "分钟环：每分钟一格数字（0/15/30/45 四正米金加大）；全环 360 根秒线（每根 10 秒），本小时已过的保持微亮，满一小时重置");
 
 /* ---------- 顶部正放：当前值日卦（初爻在下、上爻在上；已过=金、当前日爻=朱红发光、未至=青灰） ---------- */
 const crownTitle = el("text", { x: CX, y: 22, fill: hexA(GOLD, .90), "font-size": 15, "letter-spacing": 5, "text-anchor": "middle" }, gCrown);
@@ -1139,8 +1145,8 @@ const crownHex = el("g", {}, gCrown);
 const crownMark = el("path", { fill: RED_HI, visibility: "hidden" }, gCrown);
 const crownName = el("text", { x: 486, y: 90, fill: "#f4f3ef", "font-size": 40, "font-weight": 700, "text-anchor": "end" }, gCrown);
 const crownYao = el("text", { x: 634, y: 78, fill: "rgba(244,243,239,.72)", "font-size": 20, "text-anchor": "start" }, gCrown);
-const crownSub = el("text", { x: 634, y: 102, fill: "rgba(244,243,239,.72)", "font-size": 14.5, "text-anchor": "start" }, gCrown);
-const crownFoot = el("text", { x: CX, y: 138, fill: "rgba(244,243,239,.64)", "font-size": 13.5, "letter-spacing": .5, "text-anchor": "middle" }, gCrown);
+const crownSub = el("text", { x: 634, y: 102, fill: "rgba(244,243,239,.72)", "font-size": 16, "text-anchor": "start" }, gCrown);
+const crownFoot = el("text", { x: CX, y: 147, fill: "rgba(244,243,239,.64)", "font-size": 15, "letter-spacing": .5, "text-anchor": "middle" }, gCrown);
 
 /* ---------- 时针 / 分针（叠加于月面之上，保留原有数字计时、时辰弧与分钟秒线） ---------- */
 const gHands = el("g", {}, svg);

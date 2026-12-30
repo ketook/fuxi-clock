@@ -350,10 +350,23 @@ body{background:
   radial-gradient(ellipse 1300px 850px at 50% 46%,var(--glow),transparent 68%),
   radial-gradient(ellipse 2000px 1400px at 50% 50%,rgba(0,0,0,0),rgba(0,0,0,.55) 100%),
   linear-gradient(158deg,var(--bg1) 0%,var(--bg2) 46%,var(--bg3) 100%)}
-.app{display:flex!important;align-items:center;justify-content:center;gap:0!important;
-  max-width:none!important;width:100vw!important;height:100vh!important;padding:0!important}
+.app{display:flex!important;align-items:flex-start!important;justify-content:center;gap:0!important;
+  max-width:none!important;width:100vw!important;height:100vh!important;padding:5vh 0 0!important}
 .panel{display:none!important}
-.app .stage{width:min(88vh,99vw)!important;max-width:none!important;aspect-ratio:1120/1260;margin:0!important}
+.app .stage{width:min(83vh,96vw)!important;max-width:none!important;aspect-ratio:1120/1260;margin:0!important}
+/* 桌面动态壁纸模式（?wallpaper=1）：保留左侧信息卡片，钟面按网格居中 */
+html.wp .app{display:grid!important;grid-template-columns:minmax(310px,380px) minmax(0,1fr)!important;
+  align-items:center!important;justify-content:normal!important;gap:clamp(12px,2.4vw,44px)!important;
+  padding:clamp(14px,3vh,38px) clamp(18px,4vw,64px)!important;
+  max-width:1920px!important;margin:0 auto!important;width:100%!important;height:100vh!important}
+html.wp.win .app{padding-left:clamp(210px,17vw,280px)!important}
+/* macOS 桌面图标较靠左时右移信息卡片，避开图标列 */
+html.wp:not(.win) .app{padding-left:clamp(100px,10vw,170px)!important}
+html.wp .panel{display:flex!important}
+/* 壁纸/屏保卡片不显示操作按钮与离线提示，保持纯粹信息展示 */
+html.wp .panel .tools,.panel .tools,#v-mode{display:none!important}
+html.wp .app .stage{width:min(78vh,100%)!important;max-width:940px!important;justify-self:center!important}
+html.wp body{background:radial-gradient(ellipse 1300px 850px at 66% 42%,var(--glow),transparent 68%),radial-gradient(ellipse 2000px 1400px at 50% 50%,rgba(0,0,0,0),rgba(0,0,0,.55) 100%),linear-gradient(158deg,var(--bg1) 0%,var(--bg2) 46%,var(--bg3) 100%)}
 /* 仅保留右下角极小的可途版权徽标，下载与画卦入口不显示 */
 .bottom-dock{right:clamp(8px,1.4vw,18px)!important;bottom:clamp(8px,1.4vh,14px)!important;opacity:.42!important;z-index:20!important}
 .bottom-dock .dl-group,.bottom-dock .tai-btn{display:none!important}
@@ -361,9 +374,14 @@ body{background:
 @media (max-width:880px),(max-aspect-ratio:1/1){
   html,body{overflow:hidden!important}
   .app{height:100vh!important;min-height:0!important}
-  .app .stage{width:min(88vh,99vw)!important;max-width:none!important}
+  .app .stage{width:min(83vh,96vw)!important;max-width:none!important}
+  html.wp .app{display:grid!important;grid-template-columns:minmax(310px,380px) minmax(0,1fr)!important;padding:clamp(14px,3vh,38px) clamp(18px,4vw,64px)!important;height:100vh!important}
+  html.wp.win .app{padding-left:clamp(210px,17vw,280px)!important}
+  html.wp:not(.win) .app{padding-left:clamp(100px,10vw,170px)!important}
+  html.wp .app .stage{width:min(78vh,100%)!important;max-width:940px!important}
 }
 </style>
+<script>if(/[?&]wallpaper=1/.test(location.search))document.documentElement.classList.add("wp");if(/[?&]win=1/.test(location.search))document.documentElement.classList.add("win");</script>
 </head>
 <body>
 <noscript>
@@ -1548,6 +1566,7 @@ function updateSec(mi, ss) {
 }
 
 function tick() {
+  window.__fuxiHeartbeat = Date.now(); // 供原生宿主检测渲染是否被挂起
   const ms = nowMs(), d = new Date(ms);
   const hh = d.getHours(), mi = d.getMinutes(), ss = d.getSeconds();
   const daySec = hh * 3600 + mi * 60 + ss + d.getMilliseconds() / 1000;

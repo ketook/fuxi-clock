@@ -1,53 +1,65 @@
 import ScreenSaver
-import WebKit
+import AppKit
 
+/// 轻量系统屏保插件：
+/// macOS 26 的 legacyScreenSaver 宿主对 WKWebView 屏保存在黑屏/副屏不刷新等系统级缺陷，
+/// 因此插件本身不再嵌入 WebView，只负责响应系统屏保的启动/停止事件，
+/// 由常驻的「伏羲钟.app」在所有屏幕铺同款钟面。这样系统设置里的等待时间、
+/// 预览、密码锁屏、多显示器等属性全部保持系统原生行为。
 @objc(FuxiSaverView)
 final class FuxiSaverView: ScreenSaverView {
-    var webView: WKWebView!
+    private let appBundleId = "com.ketoo.fuxiclock"
+    private let appPath = "/Applications/伏羲钟.app"
 
     override init?(frame: NSRect, isPreview: Bool) {
         super.init(frame: frame, isPreview: isPreview)
-        setupWeb()
+        wantsLayer = true
+        layer?.backgroundColor = NSColor(calibratedRed: 0.043, green: 0.078, blue: 0.125, alpha: 1).cgColor
     }
 
     required init?(coder: NSCoder) {
         super.init(coder: coder)
-        setupWeb()
-    }
-
-    func setupWeb() {
         wantsLayer = true
-        layer?.backgroundColor = NSColor(calibratedRed: 0.04, green: 0.07, blue: 0.10, alpha: 1).cgColor
-        let config = WKWebViewConfiguration()
-        let web = WKWebView(frame: bounds, configuration: config)
-        web.autoresizingMask = [.width, .height]
-        web.setValue(false, forKey: "drawsBackground")
-        addSubview(web)
-        webView = web
-        loadIndex()
+        layer?.backgroundColor = NSColor(calibratedRed: 0.043, green: 0.078, blue: 0.125, alpha: 1).cgColor
     }
 
-    func loadIndex() {
-        guard let res = Bundle(for: FuxiSaverView.self).resourceURL else { return }
-        let root = res.appendingPathComponent("web", isDirectory: true)
-        let index = root.appendingPathComponent("index.html")
-        if FileManager.default.fileExists(atPath: index.path) {
-            webView.loadFileURL(index, allowingReadAccessTo: root)
+    override func draw(_ rect: NSRect) {
+        NSColor(calibratedRed: 0.043, green: 0.078, blue: 0.125, alpha: 1).setFill()
+        rect.fill()
+    }
+
+    private func notify(_ name: String) {
+        DistributedNotificationCenter.default().post(
+            name: Notification.Name(name),
+            object: "com.ketoo.fuxiclock.saver")
+    }
+
+    private func ensureAppRunning() {
+        if NSWorkspace.shared.runningApplications.contains(where: { $0.bundleIdentifier == appBundleId }) {
+            return
         }
-    }
-
-    override func layout() {
-        super.layout()
-        webView?.frame = bounds
+        if FileManager.default.fileExists(atPath: appPath) {
+            NSWorkspace.shared.open(URL(fileURLWithPath: appPath))
+        } else {
+            NSWorkspace.shared.launchApplication(withBundleIdentifier: appBundleId,
+                                                 options: [], additionalEventParamDescriptor: nil,
+                                                 launchIdentifier: nil)
+        }
     }
 
     override func startAnimation() {
         super.startAnimation()
-        webView?.frame = bounds
+        ensureAppRunning()
+        notify("com.ketoo.fuxiclock.saverStart")
+    }
+
+    override func stopAnimation() {
+        super.stopAnimation()
+        notify("com.ketoo.fuxiclock.saverStop")
     }
 
     override func animateOneFrame() {
-        // 页面内部自行驱动时钟与月面重绘，这里无需逐帧绘制
+        // 画面由伏羲钟 App 的覆盖层渲染，此处仅维持系统屏保时序
     }
 
     override var hasConfigureSheet: Bool { false }

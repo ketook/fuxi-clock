@@ -8,7 +8,7 @@ BUILD="$HERE/build"
 DIST="$HERE/dist"
 APP_NAME="伏羲钟"
 SAVER_NAME="伏羲钟屏保"
-VERSION="1.0.0"
+VERSION="1.2.0"
 MIN_OS="13.0"
 
 rm -rf "$BUILD" "$DIST"
@@ -68,8 +68,9 @@ codesign --force --deep --sign - "$APP" >/dev/null 2>&1
 # ---------- 2) 屏保 .saver ----------
 SAVER="$BUILD/${SAVER_NAME}.saver"
 mkdir -p "$SAVER/Contents/MacOS" "$SAVER/Contents/Resources"
+# 关键：屏保必须是 loadable bundle（MH_BUNDLE），否则系统无法 dlopen 加载，预览黑屏
 compile_universal "$HERE/Saver/FuxiSaverView.swift" "$SAVER/Contents/MacOS/FuxiSaver" \
-  -module-name FuxiSaver -framework ScreenSaver -framework WebKit -framework AppKit
+  -module-name FuxiSaver -Xlinker -bundle -framework ScreenSaver -framework AppKit
 cp -R "$ROOT/screensaver" "$SAVER/Contents/Resources/web"
 find "$SAVER" -name ".DS_Store" -delete; xattr -cr "$SAVER"
 cat > "$SAVER/Contents/Info.plist" << PLIST
@@ -83,6 +84,7 @@ cat > "$SAVER/Contents/Info.plist" << PLIST
   <key>CFBundleExecutable</key><string>FuxiSaver</string>
   <key>CFBundlePackageType</key><string>BNDL</string>
   <key>NSPrincipalClass</key><string>FuxiSaverView</string>
+  <key>NSHighResolutionCapable</key><true/>
   <key>LSMinimumSystemVersion</key><string>${MIN_OS}</string>
   <key>NSHumanReadableCopyright</key><string>© 2026 可途科技 保留所有权利</string>
 </dict></plist>
@@ -94,7 +96,21 @@ STAGE="$BUILD/stage"
 mkdir -p "$STAGE/Applications" "$STAGE/Library/Screen Savers"
 cp -R "$APP" "$STAGE/Applications/"
 cp -R "$SAVER" "$STAGE/Library/Screen Savers/"
-pkgbuild --root "$STAGE" --identifier com.ketoo.fuxiclock.pkg --version "$VERSION" \
+# 标记 bundle 不可迁移：否则安装器可能因本机存在同 Bundle ID 的副本（例如构建目录里的临时产物）
+# 把 App 装到别处而不是 /Applications
+pkgbuild --analyze --root "$STAGE" "$BUILD/component.plist" >/dev/null
+python3 - "$BUILD/component.plist" << 'PY'
+import sys, plistlib
+p = sys.argv[1]
+with open(p, 'rb') as f:
+    items = plistlib.load(f)
+for it in items:
+    it['BundleIsRelocatable'] = False
+with open(p, 'wb') as f:
+    plistlib.dump(items, f)
+PY
+pkgbuild --root "$STAGE" --component-plist "$BUILD/component.plist" \
+  --identifier com.ketoo.fuxiclock.pkg --version "$VERSION" \
   --install-location / "$BUILD/component.pkg" >/dev/null
 productbuild --package "$BUILD/component.pkg" "$DIST/伏羲钟-${VERSION}.pkg" --product "$BUILD/component.pkg" >/dev/null 2>&1 || \
   productbuild --package "$BUILD/component.pkg" "$DIST/伏羲钟-${VERSION}.pkg" >/dev/null

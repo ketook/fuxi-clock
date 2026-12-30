@@ -22,6 +22,11 @@
   --xuanwu-mo: var(--ink);           /* 玄武墨 · 北 · 冬至 */
 }
 
+
+/* 长文本两端对齐、末行左对齐 */
+.reading-item p,.solar-desc,.extra-hint,.bixia-non,.book-fig figcaption,.qiji-duty-note,
+.fuxi-duty-note,.sol-gua-note p,.sol-irr-head p,.irr-note p,.irr-duty-note,.qiji-duty-table td,
+.fuxi-duty-table td,p{text-align:justify;text-justify:inter-ideograph;text-align-last:left;word-break:break-word}
 * { box-sizing: border-box; }
 
 html, body { max-width: 100%; }

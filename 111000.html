@@ -29,14 +29,16 @@
   .ketoo-copy span{font-size:12px;letter-spacing:.3px;line-height:1.4}
   @media (max-width:640px){.ketoo-copy img{height:17px}.ketoo-copy span{font-size:11px}}
   /* 右下角回到顶部小悬浮按钮 */
-  .to-top{position:fixed;right:clamp(12px,2vw,26px);bottom:clamp(98px,12vh,158px);z-index:40;
+  .to-top{position:fixed;right:clamp(12px,2vw,26px);bottom:calc(clamp(60px,12vh,120px) + 38px);z-index:40;
     width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;
-    border:1px solid var(--line);border-radius:50%;background:rgba(250,247,239,.72);backdrop-filter:blur(4px);color:var(--muted);
-    box-shadow:0 2px 10px rgba(38,34,30,.08);cursor:pointer;
+    border:1px solid var(--sc,var(--line));border-radius:50%;background:rgba(250,247,239,.72);backdrop-filter:blur(4px);
+    color:var(--sc,var(--muted));box-shadow:0 2px 10px rgba(38,34,30,.08);cursor:pointer;
     opacity:0;visibility:hidden;transform:translateY(6px);
     transition:opacity .22s,transform .22s,visibility .22s,color .2s,border-color .2s,background .2s}
   .to-top.show{opacity:.82;visibility:visible;transform:none}
-  .to-top:hover,.to-top:focus-visible{opacity:1;color:var(--azure);border-color:var(--azure);background:var(--azure-soft)}
+  .to-top.light{color:var(--ink);border-color:#b9ae96}
+  .to-top:hover,.to-top:focus-visible{opacity:1;color:var(--sc,var(--azure));border-color:var(--sc,var(--azure));background:var(--sc-soft,var(--azure-soft))}
+  .to-top.light:hover,.to-top.light:focus-visible{color:var(--ink);border-color:var(--ink)}
   .to-top:focus-visible{outline:2px solid var(--azure);outline-offset:2px}
   .to-top svg{display:block}
   @media (max-width:640px){.to-top{width:34px;height:34px;right:12px;bottom:82px}}
@@ -84,6 +86,52 @@
 (function () {
   var btn = document.getElementById("toTop");
   if (!btn) return;
+  /* 四象节气色：冬至玄武墨 → 春分青龙青 → 夏至朱雀朱 → 秋分白虎白 → 冬至，按当前节气连续插值 */
+  (function () {
+    var NAMES = ["冬至","小寒","大寒","立春","雨水","惊蛰","春分","清明","谷雨","立夏","小满","芒种","夏至","小暑","大暑","立秋","处暑","白露","秋分","寒露","霜降","立冬","小雪","大雪"];
+    var COLS = [[38,34,30],[59,110,104],[164,51,47],[232,223,205]];
+    var tc = null;
+    try {
+      var lib = window.JsEphemerisLite;
+      if (lib && lib.getQiShuoYear) {
+        var now = Date.now(), y = new Date().getFullYear(), evs = [];
+        [y - 1, y, y + 1].forEach(function (yy) {
+          try {
+            var d = lib.getQiShuoYear(yy, { utcOffsetMinutes: 480, mode: "china-astronomical", includeSolarTerms: true, lunarPhaseAnglesDeg: [] });
+            (d.events || []).forEach(function (e) {
+              if (e.kind !== "solar-term") return;
+              var t = e.localTime;
+              evs.push({ name: e.name, ts: Date.UTC(t.year, t.month - 1, t.day, t.hour - 8, t.minute, Math.floor(t.second || 0)) });
+            });
+          } catch (e1) {}
+        });
+        evs.sort(function (a, b) { return a.ts - b.ts; });
+        for (var i = 0; i < evs.length - 1; i++) {
+          if (evs[i].ts <= now && now < evs[i + 1].ts) {
+            var idx = NAMES.indexOf(evs[i].name);
+            if (idx >= 0) tc = idx + (now - evs[i].ts) / (evs[i + 1].ts - evs[i].ts);
+            break;
+          }
+        }
+      }
+    } catch (e) {}
+    if (tc === null) {
+      var d0 = new Date(), start = Date.UTC(d0.getFullYear(), 0, 1);
+      var n = (Date.now() - start) / 86400000 + 0.5 + 2451545 - 2451545; // 年内天数
+      var nJ = 946728000000 + Date.now() - Date.UTC(2000, 0, 1, 12); // ms since J2000
+      var dd = nJ / 86400000;
+      var g = (357.528 + 0.9856003 * dd) * Math.PI / 180;
+      var lam = ((280.460 + 0.9856474 * dd + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) % 360 + 360) % 360;
+      tc = ((lam - 270) / 15 % 24 + 24) % 24;
+    }
+    var t = ((tc % 24) + 24) % 24;
+    var seg = Math.min(3, Math.floor(t / 6)), k = t / 6 - seg;
+    var a = COLS[seg], b = COLS[(seg + 1) % 4];
+    var c = [0, 1, 2].map(function (j) { return Math.round(a[j] + (b[j] - a[j]) * k); });
+    btn.style.setProperty("--sc", "rgb(" + c.join(",") + ")");
+    btn.style.setProperty("--sc-soft", "rgba(" + c.join(",") + ",.18)");
+    if ((c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000 > 170) btn.classList.add("light");
+  })();
   var toggle = function () {
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
     btn.classList.toggle("show", y > 320);

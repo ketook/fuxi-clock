@@ -527,18 +527,25 @@ namespace FuxiClock
     {
         private readonly NotifyIcon tray;
         private readonly List<WallpaperForm> windows = new List<WallpaperForm>();
+        private readonly ToolStripMenuItem wallpaperItem;
         private bool visible = true;
+        private TaskbarWatcher taskbarWatcher;
 
         public TrayContext()
         {
+            Icon appIcon = null;
+            try { appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             tray = new NotifyIcon
             {
-                Icon = SystemIcons.Application,
+                Icon = appIcon ?? SystemIcons.Application,
                 Text = "伏羲钟 · 动态桌面",
                 Visible = true
             };
             var menu = new ContextMenuStrip();
-            menu.Items.Add("显示 / 隐藏桌面壁纸", null, (s, e) => ToggleWallpaper());
+            wallpaperItem = new ToolStripMenuItem("隐藏桌面动态壁纸", null, (s, e) => ToggleWallpaper());
+            menu.Items.Add(wallpaperItem);
+            menu.Opening += (s, e) => wallpaperItem.Text = visible ? "隐藏桌面动态壁纸" : "显示桌面动态壁纸";
+            taskbarWatcher = new TaskbarWatcher(() => tray.Visible = true);
             menu.Items.Add("刷新壁纸", null, (s, e) => ReloadWallpaper());
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("预览屏保", null, (s, e) => LaunchSelf("/s"));
@@ -566,6 +573,7 @@ namespace FuxiClock
         private void ToggleWallpaper()
         {
             visible = !visible;
+            wallpaperItem.Text = visible ? "隐藏桌面动态壁纸" : "显示桌面动态壁纸";
             foreach (var w in windows)
             {
                 if (visible) { w.Show(); w.LoadPage(); } else { w.Hide(); }
@@ -597,8 +605,33 @@ namespace FuxiClock
         {
             foreach (var w in windows) { try { w.Close(); } catch { } }
             tray.Visible = false;
+            taskbarWatcher?.Dispose();
             Application.Exit();
         }
+    }
+
+    /// <summary>Explorer 重启后 Windows 重建任务栏，需重新注册托盘图标。</summary>
+    internal sealed class TaskbarWatcher : NativeWindow, IDisposable
+    {
+        private static readonly int WM_TASKBARCREATED = RegisterWindowMessage("TaskbarCreated");
+        private readonly Action onCreated;
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int RegisterWindowMessage(string lpString);
+
+        public TaskbarWatcher(Action onCreated)
+        {
+            this.onCreated = onCreated;
+            CreateHandle(new CreateParams { Caption = "FuxiClockTaskbarWatcher" });
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == WM_TASKBARCREATED) onCreated();
+            base.WndProc(ref m);
+        }
+
+        public void Dispose() { try { DestroyHandle(); } catch { } }
     }
 
     internal static class Program

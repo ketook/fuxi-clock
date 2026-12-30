@@ -50,6 +50,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var overlayFromSystem = false
     var manualSaverActive = false
     var overlayStartAt = Date()
+    var lastSaverReload = Date()
+    var staleChecks: [NSWindow: Int] = [:]
+    var screensDebounce: Timer?
     let webRootName = "web"
 
     // 关闭预览窗口或任意普通窗口时不退出应用（仅「退出伏羲钟」菜单项可退出）
@@ -146,7 +149,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    @objc func screensChanged() { buildWindows() }
+    @objc func screensChanged() {
+        // 显示器插拔/分辨率变化会连续发多次通知，去抖后重建，避免连续闪屏
+        screensDebounce?.invalidate()
+        screensDebounce = Timer.scheduledTimer(withTimeInterval: 0.6, repeats: false) { [weak self] _ in
+            self?.buildWindows()
+        }
+    }
 
     @objc func toggleWallpaper() {
         enabled.toggle()
@@ -231,7 +240,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         endSaverPreview()
         guard let root = webRoot() else { return }
         let index = root.appendingPathComponent("index.html")
-        let saverLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.screenSaverWindow)) + 1)
+        let saverLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.screenSaverWindow)) + 100)
         for screen in NSScreen.screens {
             let win = NSWindow(contentRect: screen.frame, styleMask: [.borderless],
                                backing: .buffered, defer: false)
@@ -262,7 +271,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 web.evaluateJavaScript("window.__fuxiHeartbeat || 0") { result, _ in
                     let ts = (result as? NSNumber)?.doubleValue ?? 0
                     let now = Date().timeIntervalSince1970 * 1000
-                    if ts == 0 || now - ts > 2500 { web.reload() }
+                    if ts == 0 || now - ts > 6000 {
+                        let cnt = (self.staleChecks[w] ?? 0) + 1
+                        self.staleChecks[w] = cnt
+                        // 连续两次检测停滞且距上次重载超过 15 秒才重载，避免休眠唤醒时频繁闪屏
+                        if cnt >= 2 && Date().timeIntervalSince(self.lastSaverReload) > 15 {
+                            self.staleChecks[w] = 0
+                            self.lastSaverReload = Date()
+                            web.reload()
+                        }
+                    } else { self.staleChecks[w] = 0 }
                 }
             }
         }
@@ -287,11 +305,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         showSaverOverlay()
     }
 
-    func menuWillOpen(_ menu: NSMenu) { }
+    func menuWillOpen(_ menu: NSMenu) {
+        toggleItem.title = enabled ? "隐藏桌面动态壁纸" : "显示桌面动态壁纸"
+    }
 
     @objc func showAbout() {
         NSApp.activate(ignoringOtherApps: true)
-        let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.2.0"
+        let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.2.1"
         let alert = NSAlert()
         alert.icon = NSApp.applicationIconImage
         alert.messageText = "伏羲钟 · 望舒月鉴"

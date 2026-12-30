@@ -8,7 +8,7 @@ BUILD="$HERE/build"
 DIST="$HERE/dist"
 APP_NAME="伏羲钟"
 SAVER_NAME="伏羲钟屏保"
-VERSION="1.2.0"
+VERSION="1.2.1"
 MIN_OS="13.0"
 
 rm -rf "$BUILD" "$DIST"

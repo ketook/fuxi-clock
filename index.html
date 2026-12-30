@@ -361,7 +361,8 @@ html.wp .app{display:grid!important;grid-template-columns:minmax(310px,380px) mi
   max-width:1920px!important;margin:0 auto!important;width:100%!important;height:100vh!important}
 html.wp.win .app{padding-left:clamp(210px,17vw,280px)!important}
 /* macOS 桌面图标较靠左时右移信息卡片，避开图标列 */
-html.wp:not(.win) .app{padding-left:clamp(100px,10vw,170px)!important}
+html.wp:not(.win) .app{padding-left:clamp(100px,10vw,170px)!important;padding-right:clamp(60px,7.5vw,110px)!important}
+html.wp:not(.win) .app .stage{width:min(86vh,100%)!important;max-width:1000px!important}
 html.wp .panel{display:flex!important}
 /* 壁纸/屏保卡片不显示操作按钮与离线提示，保持纯粹信息展示 */
 html.wp .panel .tools,.panel .tools,#v-mode{display:none!important}
@@ -377,7 +378,8 @@ html.wp body{background:radial-gradient(ellipse 1300px 850px at 66% 42%,var(--gl
   .app .stage{width:min(83vh,96vw)!important;max-width:none!important}
   html.wp .app{display:grid!important;grid-template-columns:minmax(310px,380px) minmax(0,1fr)!important;padding:clamp(14px,3vh,38px) clamp(18px,4vw,64px)!important;height:100vh!important}
   html.wp.win .app{padding-left:clamp(210px,17vw,280px)!important}
-  html.wp:not(.win) .app{padding-left:clamp(100px,10vw,170px)!important}
+  html.wp:not(.win) .app{padding-left:clamp(100px,10vw,170px)!important;padding-right:clamp(60px,7.5vw,110px)!important}
+html.wp:not(.win) .app .stage{width:min(86vh,100%)!important;max-width:1000px!important}
   html.wp .app .stage{width:min(78vh,100%)!important;max-width:940px!important}
 }
 </style>

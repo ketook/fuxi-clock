@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>伏羲画卦《伏羲之道》</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="stylesheet" href="huagua/styles.css?v=ce31a2f8">
+<style>
+  /* 底部可途科技版权条 */
+  .ketoo-copy{flex:0 0 100%;display:inline-flex;align-items:center;gap:8px;width:fit-content;
+    text-decoration:none;color:var(--muted);opacity:.78;transition:opacity .2s;cursor:pointer}
+  .ketoo-copy:hover,.ketoo-copy:focus-visible{opacity:1}
+  .ketoo-copy img{display:block;height:20px;width:auto}
+  .ketoo-copy span{font-size:12px;letter-spacing:.3px;line-height:1.4}
+  @media (max-width:640px){.ketoo-copy img{height:17px}.ketoo-copy span{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="paper">
+  <header>
+    <p class="eyebrow">张远山《伏羲之道》伏羲钟·交互学习</p>
+    <h1>画卦</h1>
+    <p class="sub">这是《伏羲之道》的交互画卦学习页：十二个标签循原书次第，由太阳系运行、一爻至六爻画卦，直到七集六阶、伏羲卦序、分卦值日、十二辟卦、太阴历值日、正二进制方圆图与伏羲钟。操作很简单——在画卦页自下而上点击六爻即成卦，也可直接点图中卦位填入，或「随机一卦」；卦成之后，图中该卦点亮，旁边给出书上的原文解读、爻动序位与值日。各页画卦互不影响，随时可重置；点已点亮的卦位即熄灭重画。不懂易学也不妨先随手画一卦，再从上往下读下去。</p>
+  </header>
+
+  <div class="progress">
+    <span id="progressText">已完成 0 / 64</span>
+    <div class="track"><div id="progressFill"></div></div>
+  </div>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="卦象学习标签"></nav>
+  <main id="panel" role="tabpanel"></main>
+
+  <footer>
+    <span id="footerNote">张远山《伏羲之道》交互学习 · 画卦、读卦、观历法</span>
+    <span>阳爻朱砂 · 阴爻墨黑</span>
+    <a class="ketoo-copy" href="https://www.ketoo.top" target="_blank" rel="noopener" title="点击访问官网 www.ketoo.top">
+      <img src="assets/ketoo-logo.png" alt="可途科技 Logo">
+      <span>© <span id="ketoo-year">2026</span> 可途科技 保留所有权利</span>
+    </a>
+  </footer>
+</div>
+<script src="huagua/data.js?v=de325f6d"></script>
+<script src="huagua/vendor/js-ephemeris-lite.min.js?v=1.2.0"></script>
+<script src="huagua/app.js?v=3c27fa0d"></script>
+<script>try{document.getElementById("ketoo-year").textContent=new Date().getFullYear();}catch(e){}</script>
+</body>
+</html>

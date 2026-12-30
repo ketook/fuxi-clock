@@ -1,0 +1,929 @@
+:root {
+  --azure: #3b6e68;
+  --azure-soft: #e3efec;
+  --vermilion: #a4332f;
+  --vermilion-soft: #f7e9e3;
+  --white-symbol: #fbf8f1;   /* 白虎白原色 */
+  --ink: #26221e;
+  --ink-soft: #b3aa9b;
+
+  --paper: #f4efe4;
+  --card: #faf7ef;
+  --muted: #766b5d;
+  --line: #d9cfba;
+  --cinnabar: var(--vermilion);
+  --cinnabar-soft: var(--vermilion-soft);
+  --jade: var(--azure);
+
+  /* 四种主色 = 页首四色为纲确定的四象传统色（与 app.js FOUR_COLORS 同源） */
+  --qinglong-qing: var(--azure);      /* 青龙青 · 东 · 春分 */
+  --zhuque-zhu: var(--vermilion);     /* 朱雀朱 · 南 · 夏至 */
+  --baihu-bai: #e8dfcd;              /* 白虎白 · 西 · 秋分（纸上可辨的月白调） */
+  --xuanwu-mo: var(--ink);           /* 玄武墨 · 北 · 冬至 */
+}
+
+* { box-sizing: border-box; }
+
+html, body { max-width: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  line-height: 1.7;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+.paper { max-width: 1160px; margin: 0 auto; padding: 36px 28px 56px; }
+
+.eyebrow { margin: 0 0 4px; color: var(--azure); font-size: 13px; letter-spacing: .08em; }
+h1 { margin: 0 0 8px; font-size: 38px; font-weight: 500; letter-spacing: .12em; }
+.sub { margin: 0; color: var(--muted); font-size: 13px; }
+
+.progress { display: flex; align-items: center; gap: 14px; margin: 22px 0 14px; font-size: 13px; color: var(--muted); }
+.track { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+#progressFill { height: 100%; width: 0; background: var(--vermilion); transition: width .25s ease; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.tabs button {
+  padding: 6px 13px; background: transparent; border: 1px solid transparent; border-radius: 4px;
+  font: inherit; font-size: 13px; color: var(--muted); cursor: pointer;
+  touch-action: manipulation;
+}
+.tabs button:hover { color: var(--azure); border-color: var(--line); }
+.tabs button.active { color: var(--vermilion); border-color: var(--vermilion); background: var(--vermilion-soft); }
+.tabs button:focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
+
+main { display: block; }
+.draw-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; align-items: stretch; }
+.board, .reading, .view-panel {
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 24px;
+}
+.board-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; margin-bottom: 18px; }
+.status { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 2px 10px; }
+.status.done { color: var(--vermilion); border-color: var(--vermilion); }
+
+.yao-list { display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 10px 0 18px; }
+.yao {
+  display: flex; align-items: center; gap: 14px; width: 100%; max-width: 340px; padding: 6px 10px;
+  background: transparent; border: 1px solid transparent; border-radius: 4px;
+  cursor: pointer; font: inherit; color: inherit; text-align: left;
+}
+.yao:hover { border-color: var(--line); }
+.yao:focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
+.yao-label { width: 34px; flex: none; font-size: 12px; color: var(--muted); }
+.bar { display: flex; gap: 12px; height: 18px; width: 210px; }
+.bar i { display: block; flex: 1; border-radius: 2px; }
+.yao.yang .bar i { background: var(--vermilion); }
+.yao.yin .bar i { background: var(--ink); }
+.yao.empty .bar { border: 1px dashed var(--line); border-radius: 2px; }
+.yao.empty .bar::after { content: "点击填入"; margin: auto; font-size: 12px; color: var(--muted); font-style: normal; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.controls button {
+  padding: 6px 16px; background: transparent; border: 1px solid var(--line);
+  border-radius: 4px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer;
+}
+.controls button:hover { border-color: var(--vermilion); color: var(--vermilion); }
+.hint { margin: 18px 0 0; font-size: 12px; color: var(--muted); }
+
+.reading { display: flex; flex-direction: column; min-height: 100%; }
+.reading-top { display: flex; align-items: flex-start; gap: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.gua-symbol { font-size: 64px; line-height: 1; color: var(--vermilion); font-family: "Apple Symbols", "Segoe UI Symbol", serif; }
+.gua-title { margin: 4px 0 6px; font-size: 26px; font-weight: 500; letter-spacing: .06em; }
+.gua-meta { margin: 0; font-size: 12px; color: var(--muted); }
+.reading-body { padding-top: 18px; font-size: 15px; white-space: pre-wrap; }
+.reading-body.placeholder { color: var(--muted); font-size: 14px; }
+.reading-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; padding-top: 18px; }
+.reading-item { border-left: 3px solid var(--vermilion); background: var(--card); padding: 12px 14px; }
+.reading-item h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--vermilion); }
+.reading-item p { margin: 0; font-size: 14px; line-height: 1.75; }
+.reading-source { margin-top: auto; padding-top: 20px; font-size: 12px; color: var(--muted); }
+.empty-reading { margin: auto 0; color: var(--muted); font-size: 14px; }
+
+.view-panel h2 { margin: 0 0 6px; font-size: 20px; font-weight: 500; }
+.view-note { margin: 0; padding: 8px 12px; border-left: 3px solid var(--azure); background: var(--azure-soft); color: var(--muted); font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { padding: 2px 8px; background: transparent; border: 1px solid var(--line); border-radius: 3px; font: inherit; font-size: 11px; color: var(--ink); cursor: pointer; }
+.chip:hover { border-color: var(--vermilion); color: var(--vermilion); }
+.chip.pending { color: var(--muted); border-style: dashed; cursor: default; }
+.matrix { display: grid; grid-template-columns: 34px repeat(8, minmax(0, 1fr)); gap: 3px; margin-top: 18px; }
+.matrix .head { font-size: 11px; color: var(--muted); display: flex; align-items: center; justify-content: center; min-height: 24px; }
+.matrix .cell { padding: 6px 2px; min-height: 34px; font: inherit; font-size: 11px; background: transparent; border: 1px solid var(--line); border-radius: 3px; cursor: pointer; }
+.matrix .cell:hover { border-color: var(--vermilion); color: var(--vermilion); }
+.matrix .cell.void { border-style: dashed; cursor: default; color: var(--muted); }
+.slot-grid { display: grid; gap: 5px; margin-top: 18px; }
+.slot { min-height: 34px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 3px; font-size: 11px; color: var(--muted); }
+
+footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 30px; font-size: 12px; color: var(--muted); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+/* ===== 七集六阶 · 象数两仪山（全宽） ===== */
+.qiji-page { padding: 24px 26px 28px; }
+.qiji-stage { display: flex; flex-direction: column; gap: 20px; margin-top: 18px; }
+
+/* 顶部两栏：画卦 + 太阳轨迹介绍 */
+.qiji-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
+.qiji-draw { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 18px; width: 100%; }
+.qiji-draw-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; }
+
+/* 全宽图 */
+.qiji-figure {
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 18px 16px 22px;
+  background-image: radial-gradient(circle at 50% 50%, rgba(59,110,104,.045), transparent 64%);
+  overflow-x: auto;
+}
+.qiji-flanks { display: flex; justify-content: space-between; font-size: 11px; margin: 0 6px 14px; }
+.flank.down { color: var(--azure); }
+.flank.up { color: var(--vermilion); }
+.qiji-mountain { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; min-width: 720px; }
+.qiji-row { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: center; }
+.qiji-rowlabel { flex: none; width: 58px; text-align: right; font-size: 11px; color: var(--muted); }
+.qiji-cells { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; gap: 4px; }
+.qiji-side { display: flex; gap: 4px; }
+.qiji-taiji { font-size: 22px; color: var(--ink); opacity: .8; margin: 0 2px; line-height: 1; }
+.qiji-cell {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: 40px; height: 48px; padding: 2px; background: transparent;
+  border: 1px solid transparent; border-radius: 5px; font: inherit; color: var(--ink);
+}
+.qiji-cell.lit { cursor: pointer; }
+.qiji-cell.blank { cursor: default; }
+.qiji-cell.lit:hover { border-color: var(--line); background: var(--paper); }
+.qiji-cell.current { border-color: var(--vermilion); background: var(--vermilion-soft); box-shadow: 0 0 0 1px var(--vermilion); }
+.qiji-sym { font-size: 23px; line-height: 1; color: var(--vermilion); font-family: "Apple Symbols", "Segoe UI Symbol", serif; }
+.qiji-name { font-size: 9px; color: var(--muted); white-space: nowrap; }
+.qiji-blank { font-size: 16px; color: var(--line); line-height: 1; }
+
+.qiji-cell.lit:hover { border-color: var(--vermilion); background: var(--vermilion-soft); }
+.qiji-cell.lit:hover::after { content: "×"; position: absolute; top: -5px; right: -3px; font-size: 11px; color: var(--vermilion); }
+
+/* ===== 太阳轨迹 · 八节卦值24节气 ===== */
+.qiji-solar { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+.solar-title { font-size: 15px; color: var(--vermilion); letter-spacing: .04em; }
+.solar-desc { margin: 6px 0 12px; font-size: 12px; color: var(--muted); line-height: 1.65; }
+.solar-half { border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; margin-bottom: 10px; }
+.solar-half.up { border-left: 3px solid var(--vermilion); }
+.solar-half.down { border-left: 3px solid var(--azure); }
+.solar-half-head { font-size: 12px; margin-bottom: 6px; }
+.solar-half.up .solar-half-head { color: var(--vermilion); }
+.solar-half.down .solar-half-head { color: var(--azure); }
+.solar-row { display: grid; grid-template-columns: 22px 24px 32px 1fr; align-items: center; gap: 6px; padding: 2px 0; font-size: 12px; }
+.solar-sym { font-size: 17px; color: var(--vermilion); line-height: 1; font-family: "Apple Symbols", "Segoe UI Symbol", serif; }
+.solar-gua { color: var(--ink); }
+.solar-jie { color: var(--muted); }
+.solar-qi { color: var(--ink-soft); font-size: 11px; }
+
+/* ===== 画卦页下方卦图区 ===== */
+.draw-extra { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.draw-extra > h3 { margin: 0 0 16px; font-size: 16px; font-weight: 500; color: var(--ink); }
+/* 无极 → 太极（太一常道） → 两仪 → 四象 → 八卦 生成链条 */
+.low-chain { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 6px; margin: 0 0 20px; }
+.low-chain span { display: flex; flex-direction: column; justify-content: center; min-width: 126px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); }
+.low-chain span.cur { border-color: var(--vermilion); background: var(--vermilion-soft); }
+.low-chain b { font-size: 13px; font-weight: 600; color: var(--ink); }
+.low-chain span.cur b { color: var(--vermilion); }
+.low-chain small { margin-top: 2px; font-size: 10.5px; color: var(--muted); }
+.low-chain i { align-self: center; font-style: normal; font-size: 15px; color: var(--ink-soft); }
+.extra-hint { margin: 14px 0 0; font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+/* 八卦圆图 · 向心排布（书页207图4-10） */
+.bagua-row { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+.bagua-diagram { width: 440px; max-width: 100%; text-align: center; }
+.bagua-name { font-size: 14px; color: var(--vermilion); margin-bottom: 6px; }
+.bagua-svg { width: 100%; height: auto; display: block; }
+.bagua-outer { fill: none; stroke: var(--line); stroke-width: 1.2; }
+.bagua-ring2 { fill: none; stroke: var(--line); stroke-width: .8; stroke-dasharray: 2 4; }
+.bagua-inner { fill: var(--paper); stroke: var(--line); stroke-width: 1; }
+.bagua-taiji { font-size: 58px; fill: var(--ink); font-family: "Apple Symbols", serif; }
+.bagua-node { cursor: pointer; }
+.bagua-node-bg { fill: transparent; stroke: transparent; stroke-width: 1; transition: fill .15s, stroke .15s; }
+.bagua-node:hover .bagua-node-bg, .bagua-node:focus .bagua-node-bg { fill: var(--vermilion-soft); stroke: var(--vermilion); }
+.bagua-node:focus { outline: none; }
+.xb { transition: opacity .15s; }
+.xb.yang { fill: var(--vermilion); }
+.xb.yin { fill: var(--ink); }
+.xb-name { font-size: 16px; fill: var(--ink); font-weight: 500; }
+.xb-jie { font-size: 11px; fill: var(--muted); }
+.bagua-sub { margin-top: 6px; font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+/* 先天方图 8×8 */
+.matrix64 { display: grid; grid-template-columns: 82px repeat(8, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+.m64-head { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; padding: 2px; font-size: 11px; color: var(--muted); border: 1px solid transparent; border-radius: 3px; }
+.m64-head.corner { font-size: 11px; color: var(--ink-soft); }
+.m64-sym { font-size: 20px; color: var(--vermilion); font-family: "Apple Symbols", "Segoe UI Symbol", serif; }
+.m64-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px 1px; min-height: 60px; background: transparent; border: 1px solid var(--line); border-radius: 3px; font: inherit; color: var(--muted); cursor: pointer; }
+.m64-cell:hover { border-color: var(--vermilion); }
+.m64-cell.done { background: var(--vermilion-soft); border-color: var(--vermilion); color: var(--vermilion); }
+.m64-gua { font-size: 26px; line-height: 1; color: var(--ink-soft); font-family: "Apple Symbols", "Segoe UI Symbol", serif; }
+.m64-cell.done .m64-gua { color: var(--vermilion); }
+.m64-name { font-size: 11px; white-space: nowrap; }
+.m64-no { font-size: 9px; color: var(--ink-soft); }
+
+/* 十二辟卦 */
+.bixia-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.bixia-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; font: inherit; color: var(--muted); cursor: pointer; }
+.bixia-cell:hover { border-color: var(--vermilion); }
+.bixia-cell.done { background: var(--vermilion-soft); border-color: var(--vermilion); color: var(--vermilion); }
+.bixia-step { position: absolute; top: 5px; left: 7px; font-size: 10px; color: var(--ink-soft); }
+.bixia-sym { font-size: 30px; line-height: 1; color: var(--ink-soft); font-family: "Apple Symbols", "Segoe UI Symbol", serif; }
+.bixia-cell.done .bixia-sym { color: var(--vermilion); }
+/* 已画好的卦：悬停提示可点击取消显示、重新画卦 */
+.m64-cell.done { position: relative; }
+.m64-cell.done:hover::after, .bixia-cell.done:hover::after {
+  content: "×"; position: absolute; top: -6px; right: -4px; width: 15px; height: 15px;
+  line-height: 13px; text-align: center; font-size: 12px; color: var(--vermilion);
+  background: var(--card); border: 1px solid var(--vermilion); border-radius: 8px;
+}
+.bixia-name { font-size: 14px; color: var(--ink); }
+.bixia-phase { font-size: 10px; color: var(--muted); }
+/* 十二辟卦右侧「值月逻辑」解读 */
+.bixia-read-idx { display: flex; flex-wrap: wrap; gap: 4px; padding: 12px 0 12px; }
+.bixia-read-idx span { padding: 1px 7px; border: 1px solid var(--line); border-radius: 3px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.bixia-read-idx span.cur { color: var(--vermilion); border-color: var(--vermilion); background: var(--vermilion-soft); font-weight: 600; }
+.bixia-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 4px; margin-bottom: 16px; }
+.bixia-summary > div { padding: 9px 10px; border-right: 1px solid var(--line); }
+.bixia-summary > div:last-child { border-right: none; }
+.bixia-summary small { display: block; font-size: 10.5px; color: var(--muted); letter-spacing: .08em; margin-bottom: 2px; }
+.bixia-summary b { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+.bixia-summary > div:last-child b { color: var(--vermilion); }
+.bixia-wide { grid-column: 1 / -1; }
+.bixia-yao { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+.bixia-yao-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; line-height: 1.5; }
+.bixia-yao-row b { flex: none; display: flex; align-items: center; gap: 4px; width: 30px; height: 10px; }
+.bixia-yao-row b i { display: block; height: 4px; border-radius: 1px; background: var(--vermilion); }
+.bixia-yao-row b i.yang { width: 30px; }
+.bixia-yao-row b i.yin { width: 13px; }
+.bixia-yao-row.yin b i { background: var(--ink); }
+.bixia-yao-row span { flex: none; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.bixia-yao-row em { font-style: normal; margin-left: auto; text-align: right; color: var(--ink); }
+.reading-item p + p { margin-top: 6px; }
+.bixia-read-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.bixia-non { margin-top: 14px; padding: 12px 14px; border-left: 3px solid var(--ink-soft); background: var(--card); font-size: 13px; line-height: 1.8; }
+.bixia-src { margin-top: 16px; font-size: 12px; color: var(--muted); }
+.bixia-src summary { cursor: pointer; color: var(--ink); font-size: 13px; }
+.bixia-src .reading-detail { padding-top: 10px; }
+@media (max-width: 760px) {
+  .bixia-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bixia-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bixia-summary > div:nth-child(2) { border-right: none; }
+  .bixia-summary > div:nth-child(1), .bixia-summary > div:nth-child(2) { border-bottom: 1px solid var(--line); }
+  .bixia-yao { grid-template-columns: 1fr; }
+}
+
+/* 方圆图两栏 */
+.fangyuan-row { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 26px; align-items: start; margin-top: 18px; }
+.fangyuan-square h3 { margin: 0 0 10px; font-size: 14px; color: var(--vermilion); font-weight: 500; }
+
+/* 练习模式：未显示的爻线占位 */
+.xb.hidden { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; }
+.bagua-node.hidden-node .xb-name { color: var(--ink-soft); opacity: .5; }
+
+/* 手机滑动提示：桌面隐藏 */
+.swipe-hint { display: none; }
+
+/* 太阳轨迹空状态 */
+.solar-empty { padding: 24px 12px; text-align: center; color: var(--muted); font-size: 13px; border: 1px dashed var(--line); border-radius: 4px; }
+.solar-half.active { box-shadow: 0 0 0 1px var(--line); }
+
+/* 需要横向滑动的容器 */
+.paper, .view-panel, .qiji-page, .qiji-stage, .draw-extra,
+.matrix-scroll, .qiji-figure, .bagua-row, .circle-row, .circle-single { min-width: 0; max-width: 100%; }
+.qiji-stage > *, .draw-extra > * { min-width: 0; }
+.matrix-scroll, .qiji-figure, .bagua-row, .circle-row, .circle-single { -webkit-overflow-scrolling: touch; }
+.matrix-scroll::-webkit-scrollbar, .qiji-figure::-webkit-scrollbar, .bagua-row::-webkit-scrollbar, .circle-row::-webkit-scrollbar, .circle-single::-webkit-scrollbar { height: 5px; }
+.matrix-scroll::-webkit-scrollbar-thumb, .qiji-figure::-webkit-scrollbar-thumb, .bagua-row::-webkit-scrollbar-thumb, .circle-row::-webkit-scrollbar-thumb, .circle-single::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+/* 圆形卦图（分卦值日 / 十二辟卦 / 伏羲钟） */
+.circle-row { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; }
+/* 分卦值日：每幅圆图独占一行、撑满页面宽度 */
+.circle-stack { flex-direction: column; align-items: stretch; gap: 30px; }
+.circle-stack .circle-block { width: 100%; max-width: 100%; }
+.circle-stack .circle-gua-svg { max-width: 980px; width: 100%; }
+.circle-block { width: 540px; max-width: 100%; text-align: center; }
+.circle-block h4 { margin: 0 0 8px; font-size: 14px; color: var(--vermilion); font-weight: 500; }
+.circle-single { display: flex; justify-content: center; }
+.circle-gua-svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+.circle-block .circle-gua-svg { max-width: 520px; }
+.circle-block .circle-gua-svg.cg-large { max-width: 1000px; }
+.circle-single .circle-gua-svg { max-width: 620px; }
+.circle-single .circle-gua-svg.cg-large { max-width: 900px; }
+.cg-outer { fill: none; stroke: var(--line); stroke-width: 1.4; }
+.cg-ring { fill: none; stroke: var(--line); stroke-width: .9; stroke-dasharray: 2 4; }
+.cg-inner { fill: var(--paper); stroke: var(--line); stroke-width: 1; }
+.cgb.yang { fill: var(--vermilion); }
+.cgb.yin { fill: var(--ink); }
+.cg-hit { fill: transparent; stroke: transparent; }
+.cg-gua { cursor: pointer; }
+.cg-gua:hover .cg-hit, .cg-gua:focus .cg-hit { fill: var(--vermilion-soft); stroke: var(--vermilion); stroke-width: 1; }
+.cg-gua:focus { outline: none; }
+.cg-gua.lit .cg-hit { fill: var(--vermilion-soft); }
+.cg-label { font-size: 9px; fill: var(--muted); }
+.cg-gua.lit .cg-label { fill: var(--vermilion); }
+.cg-gua.lit:hover .cg-hit { stroke: var(--vermilion); stroke-width: 1.4; }
+.cg-gua.lit:hover .cg-label { fill: var(--azure); }
+.cg-taiji-bg { fill: var(--card); stroke: var(--line); stroke-width: 1; }
+.cg-taiji-dark { fill: var(--ink); }
+.cg-taiji { font-size: 62px; fill: var(--ink); font-family: "Apple Symbols", serif; }
+.cg-taiji.rev { transform: rotate(180deg); transform-origin: center; }
+.cg-center-char { font-size: 15px; fill: var(--ink); letter-spacing: .1em; }
+/* 分卦值日大图：字号随图放大 */
+.cg-large .cg-label { font-size: 17px; }
+.cg-large .cg-taiji { font-size: 120px; }
+/* 十二辟卦：十二时辰字放大 */
+.cg-big-label .cg-label { font-size: 20px; font-weight: 600; }
+/* 伏羲钟：外圈十二地支（时辰）与二十四节气环 */
+.cg-dizhi { fill: var(--ink); font-weight: 600; }
+.cg-jieqi { fill: var(--muted); }
+/* 外圈四卦：乾坤否泰的放大卦象与卦名 */
+.ogb.yang { fill: var(--vermilion); }
+.ogb.yin { fill: var(--ink); }
+.og-name { font-size: 24px; fill: var(--ink); font-weight: 600; }
+.cg-dipper { fill: none; stroke: var(--vermilion); stroke-width: 1.6; }
+.cg-star { fill: var(--vermilion); }
+.cg-dipper-hand { fill: none; stroke: #6b6257; stroke-width: 6; stroke-linecap: square; stroke-linejoin: miter; }
+.cg-dipper-white { fill: var(--card); stroke: var(--line); stroke-width: 1; }
+.cg-dipper-black { fill: var(--ink); }
+/* 原书图版与交互绘卦版 */
+.book-fig { margin: 12px auto 16px; max-width: 620px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px; text-align: center; }
+.book-fig img { display: block; width: 100%; height: auto; margin: 0 auto; border-radius: 3px; }
+.book-fig figcaption { margin-top: 9px; font-size: 12px; line-height: 1.7; color: var(--muted); text-align: justify; }
+.book-fig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.book-fig-grid .book-fig { margin: 12px 0 16px; }
+.book-inter-title { margin: 22px 0 4px; font-size: 15px; font-weight: 600; color: var(--vermilion); border-top: 1px dashed var(--line); padding-top: 14px; }
+/* 七集六阶成卦后的值日与逐爻值日 */
+.qiji-duty { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+.qiji-duty h4 { margin: 0 0 8px; font-size: 15px; color: var(--vermilion); font-weight: 600; }
+.duty-card-head { font-size: 13px; line-height: 1.8; color: var(--muted); margin-bottom: 8px; }
+.duty-card-head b { color: var(--ink); }
+.qiji-duty-wrap { overflow-x: auto; }
+.qiji-duty-table { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--ink); }
+.qiji-duty-table th, .qiji-duty-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; line-height: 1.6; }
+.qiji-duty-table thead th { background: var(--card); font-weight: 600; color: var(--muted); white-space: nowrap; }
+.qiji-duty-table tbody th { font-weight: 600; white-space: nowrap; }
+.qiji-duty-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.75; color: var(--muted); }
+.cg-cap { margin: 8px 0 0; font-size: 11px; color: var(--muted); line-height: 1.6; }
+.linear-list { margin-top: 16px; }
+.linear-list summary { cursor: pointer; font-size: 12px; color: var(--azure); }
+.fangyuan-circle .bagua-diagram { width: 100%; }
+.fuxi-duty-list summary { color: var(--vermilion); font-weight: 600; }
+.fuxi-duty-wrap { margin-top: 10px; overflow-x: auto; }
+.fuxi-duty-table { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--ink); }
+.fuxi-duty-table th, .fuxi-duty-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; line-height: 1.6; }
+.fuxi-duty-table th { background: var(--card); font-weight: 600; color: var(--muted); white-space: nowrap; }
+.fuxi-duty-table .fuxi-outer-row td { background: var(--vermilion-soft); color: var(--ink); }
+
+@media (max-width: 900px) {
+  .qiji-top { grid-template-columns: 1fr; }
+  .fangyuan-row { grid-template-columns: 1fr; }
+  .book-fig-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .paper { padding: 22px 14px 36px; }
+  header { padding: 0 2px; }
+  .eyebrow { font-size: 11px; line-height: 1.5; }
+  h1 { font-size: 30px; }
+  .sub { font-size: 11px; line-height: 1.6; }
+  .progress { margin: 16px 0 12px; font-size: 11px; gap: 10px; }
+
+  /* 标签横向滑动，避免九页堆成多行 */
+  .tabs {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    gap: 4px; padding-bottom: 8px; margin-bottom: 14px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: 0 0 auto; padding: 8px 12px; font-size: 12px; white-space: nowrap; min-height: 36px; }
+
+  .draw-layout { grid-template-columns: 1fr; gap: 14px; }
+  .board, .reading, .view-panel, .qiji-page { padding: 16px 14px; }
+  .view-panel h2 { font-size: 18px; }
+  .view-note { font-size: 12px; }
+  .board-head { font-size: 13px; margin-bottom: 12px; }
+  .status { font-size: 11px; padding: 3px 8px; }
+
+  /* 手机触控：爻条更宽、按钮更高 */
+  .yao { max-width: 100%; min-height: 40px; padding: 7px 8px; gap: 8px; }
+  .yao-label { width: 32px; font-size: 11px; }
+  .bar { width: 100%; max-width: 240px; height: 20px; gap: 8px; }
+  .controls button { min-height: 40px; padding: 8px 18px; font-size: 13px; }
+  .hint, .extra-hint, .bagua-sub, .cg-cap { font-size: 11px; }
+  .reading-top { gap: 12px; }
+  .gua-symbol { font-size: 48px; }
+  .gua-title { font-size: 22px; }
+  .gua-meta { font-size: 11px; }
+  .reading-body { font-size: 14px; }
+  .reading-detail { grid-template-columns: 1fr; gap: 10px; }
+  .reading-item { padding: 10px 12px; }
+  .reading-item p { font-size: 13px; }
+
+  /* 七集六阶：保留原比例，通过横向滑动查看 */
+  .qiji-page { padding-left: 10px; padding-right: 10px; }
+  .qiji-top { gap: 14px; }
+  .qiji-draw, .qiji-solar { padding: 14px 12px; }
+  .qiji-draw-head { font-size: 13px; }
+  .qiji-figure { padding: 14px 10px 18px; }
+  .qiji-flanks { min-width: 720px; font-size: 10px; }
+  .qiji-mountain { min-width: 720px; }
+  .qiji-rowlabel { width: 48px; font-size: 10px; }
+  .qiji-cell { width: 36px; height: 43px; }
+  .qiji-sym { font-size: 21px; }
+  .qiji-name { font-size: 8px; }
+  .solar-row { grid-template-columns: 20px 22px 30px 1fr; gap: 4px; font-size: 11px; }
+  .solar-qi { font-size: 10px; }
+
+  /* 卦图：宁可横向滑动，也不把六爻缩到看不清 */
+  .draw-extra { margin-top: 20px; padding-top: 16px; }
+  .swipe-hint {
+    display: block; margin: -4px 0 8px; color: var(--azure);
+    font-size: 11px; letter-spacing: .04em;
+  }
+  .bagua-row, .circle-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; }
+  .bagua-diagram { flex: 0 0 420px; max-width: 420px; }
+  .circle-block { flex: 0 0 520px; width: 520px; max-width: 520px; }
+  /* 分卦值日堆叠布局：每幅独占一行、撑满宽度，不横向裁切 */
+  .circle-stack { flex-direction: column; flex-wrap: nowrap; overflow-x: visible; gap: 24px; padding-bottom: 0; }
+  .circle-stack .circle-block { flex: 0 0 auto; width: 100%; max-width: 100%; }
+  .circle-stack .circle-gua-svg { width: 100%; max-width: 100%; }
+  .circle-single { overflow-x: auto; justify-content: flex-start; padding-bottom: 8px; }
+  .circle-single .circle-gua-svg { width: 560px; max-width: 560px; }
+
+  /* 8×8 方图：手机上放大并横向滑动 */
+  .matrix-scroll { width: 100%; overflow-x: auto; }
+  .matrix64 { min-width: 520px; grid-template-columns: 60px repeat(8, minmax(0, 1fr)); }
+  .m64-head { min-height: 44px; font-size: 10px; }
+  .m64-sym { font-size: 22px; }
+  .m64-cell { min-height: 64px; }
+  .m64-gua { font-size: 28px; }
+  .m64-name { display: inline; font-size: 10px; }
+  .m64-no { display: inline; font-size: 9px; }
+
+  .bixia-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer { font-size: 11px; }
+}
+
+@media (max-width: 420px) {
+  .paper { padding: 18px 10px 30px; }
+  h1 { font-size: 28px; }
+  .board, .reading, .view-panel, .qiji-page { padding: 14px 10px; }
+  .bar { max-width: 200px; }
+  .qiji-flanks, .qiji-mountain { min-width: 680px; }
+  .qiji-cell { width: 34px; height: 43px; }
+  .qiji-sym { font-size: 20px; }
+  .qiji-rowlabel { width: 46px; }
+  .solar-row { grid-template-columns: 20px 22px 30px minmax(0, 1fr); gap: 5px; font-size: 11px; }
+}
+
+/* ===== 太阳系模拟运行图 ===== */
+.solar-page { padding: 24px 26px 28px; }
+.solar-page-inner { margin-top: 18px; }
+.solar-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+.solar-btnrow, .sol-toggles { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.solar-toolbar button { padding: 6px 15px; background: transparent; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+.solar-toolbar button:hover { border-color: var(--vermilion); color: var(--vermilion); }
+.solar-toolbar button.sol-primary { background: var(--vermilion); border-color: var(--vermilion); color: var(--white-symbol); }
+.solar-toolbar button.sol-primary:hover { background: #8f2c28; }
+.sol-field { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.sol-field input[type=range] { width: 120px; accent-color: var(--vermilion); }
+.sol-field span { min-width: 26px; color: var(--ink); }
+.sol-toggles label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.sol-toggles input { accent-color: var(--azure); }
+.solar-stage { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+.sol-stage-view { position: relative; width: 100%; max-width: 920px; margin: 0 auto; background: radial-gradient(circle at 50% 52%, rgba(59,110,104,.05), transparent 62%); }
+.solar-svg { position: relative; display: block; width: 100%; height: auto; max-width: 920px; margin: 0 auto; }
+.sol-star { fill: var(--ink-soft); opacity: .55; }
+.sol-ecliptic { fill: rgba(59,110,104,.07); stroke: var(--azure); stroke-width: 1.2; stroke-dasharray: 4 5; }
+.sol-orbit { fill: none; stroke: var(--line); stroke-width: 1.4; }
+.sol-term-ring { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 5; opacity: .7; }
+.sol-month-ring { fill: none; stroke: var(--line); stroke-width: 1; opacity: .55; }
+.sol-term-tick { stroke: var(--azure); stroke-width: 1; opacity: .45; }
+.sol-month-tick { stroke: var(--vermilion); stroke-width: 1; opacity: .4; }
+.sol-sector-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 2 3; opacity: .85; }
+.sol-season { fill: var(--muted); font-size: 11px; font-weight: 500; paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
+.sol-season-major { fill: var(--vermilion); font-size: 12px; font-weight: 700; }
+.sol-month-gua { paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
+.sol-month-dizhi { fill: var(--muted); font-size: 11px; }
+.sol-month-name { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.sol-month-gua.cur .sol-month-name { fill: var(--gua-lit, var(--vermilion)); }
+/* 十二辟卦值月：卦象统一一种浅墨底色，仅当前地支月辟卦名用节气渐变色 */
+.sol-gua-line { stroke: var(--ink-soft); stroke-width: 2.4; stroke-linecap: round; }
+.sol-sun-glow { fill: rgba(164,51,47,.14); }
+.sol-sun { stroke: var(--vermilion); stroke-width: 1; }
+.sol-sun-label { fill: var(--white-symbol); font-size: 14px; font-weight: 600; }
+.sol-moon-orbit { fill: none; stroke: var(--azure); stroke-width: 1; stroke-dasharray: 3 4; }
+.sol-moon { fill: #d9d2bf; stroke: var(--ink-soft); stroke-width: .6; }
+.sol-moon-dark { fill: rgba(28,36,48,.82); }
+.sol-moon-label { fill: var(--ink); font-size: 9px; }
+.sol-earth { stroke: var(--azure); stroke-width: 1; }
+.sol-axis-line { stroke: var(--ink-soft); stroke-width: 0.8; }
+.sol-pole { fill: var(--vermilion); }
+.sol-pole-south { fill: var(--azure); }
+.sol-pole-label { fill: var(--vermilion); font-size: 11px; }
+.sol-pole-label-south { fill: var(--azure); }
+.solar-readout { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; margin-top: 10px; font-size: 12px; color: var(--muted); }
+.solar-readout b { color: var(--ink); font-weight: 600; }
+.solar-readout-note { margin: 8px 0 0; text-align: center; font-size: 11px; line-height: 1.7; color: var(--muted); }
+
+/* ===== 卦象爻动与变色说明 ===== */
+.sol-gua-note { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+.sol-gua-note-title { margin: 0 0 8px; font-size: 15px; color: var(--vermilion); font-weight: 600; }
+.sol-gua-note p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.8; color: var(--ink); }
+.sol-gua-note p b { color: var(--vermilion); }
+.sol-gua-band { display: flex; gap: 2px; margin: 12px 0 10px; }
+.sol-gua-chip { flex: 1 1 0; min-width: 0; height: 30px; border-radius: 2px; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.55); opacity: .62; transition: opacity .2s, transform .2s, box-shadow .2s; }
+.sol-gua-chip.major { flex: 1.6 1 0; opacity: .85; font-weight: 600; }
+.sol-gua-chip.light { color: var(--ink); text-shadow: none; }
+.sol-gua-chip.cur { opacity: 1; transform: translateY(-3px); box-shadow: 0 2px 0 var(--ink); }
+/* 四象传统色 · 四种主色图例 */
+.sol-four-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 4px; }
+.sol-four-item { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); font-size: 11.5px; color: var(--ink); }
+.sol-four-item i { width: 14px; height: 14px; border-radius: 2px; border: 1px solid rgba(0,0,0,.18); }
+.sol-four-item.light i { border-color: var(--ink-soft); }
+.sol-gua-live { padding: 9px 12px; border: 1px dashed var(--line); border-radius: 4px; background: var(--paper); font-size: 12px; color: var(--muted); text-align: center; }
+.sol-gua-live b { color: var(--ink); }
+.sol-gua-swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin: 0 3px; border: 1px solid rgba(0,0,0,.18); }
+.sol-gua-note-foot { margin-top: 8px !important; font-size: 11px !important; color: var(--muted) !important; }
+
+/* ===== 二分二至 · 日照角度与月相（四图） ===== */
+.sol-irr { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+.sol-irr-head h3 { margin: 0 0 6px; font-size: 15px; color: var(--vermilion); font-weight: 600; }
+.sol-irr-head p { margin: 0 0 12px; font-size: 13px; line-height: 1.75; color: var(--ink); }
+.sol-irr-head p b { color: var(--vermilion); font-weight: 600; }
+.irr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.irr-card { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--card); }
+.irr-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.irr-card-title b { color: var(--vermilion); font-size: 15px; margin-right: 7px; }
+.irr-card-title span { color: var(--muted); font-size: 11.5px; }
+.irr-card-tag { font-size: 10.5px; color: var(--azure); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; background: var(--card); }
+.irr-card-stage { background: #1c2333; border-bottom: 1px solid var(--line); }
+.irr-card-svg { display: block; width: 100%; height: auto; }
+.irr-card-stats { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.6; color: var(--ink); }
+.irr-stat { display: flex; align-items: baseline; gap: 8px; }
+.irr-stat > span { flex: 0 0 52px; color: var(--muted); font-size: 11.5px; }
+.irr-stat > div { flex: 1; min-width: 0; }
+.irr-stat b { color: var(--vermilion); font-weight: 600; }
+.irr-stat-duty { align-items: flex-start; padding-top: 6px; margin-top: 2px; border-top: 1px dashed var(--line); }
+.irr-duty-inline { display: flex; align-items: flex-start; gap: 8px; }
+.irr-duty-gua { flex: 0 0 26px; width: 26px; height: 33px; margin-top: 2px; }
+.irr-gua-yang, .irr-gua-yin { stroke: var(--vermilion); stroke-width: 2; stroke-linecap: round; }
+.irr-duty-txt { min-width: 0; }
+.irr-duty-sub { font-size: 11px; color: var(--muted); }
+.irr-duty-note { font-size: 11.3px; color: var(--muted); line-height: 1.55; margin-top: 2px; }
+.irr-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.irr-note { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; font-size: 12.3px; color: var(--ink); }
+/* 右栏对照表跨两行，左栏「南北回归线」下方不留空，由「伏羲钟值日算法与子时换日」直接上提补位 */
+.irr-notes .irr-note:nth-child(2) { grid-row: span 2; }
+.irr-note p { margin: 6px 0 0; line-height: 1.7; }
+.irr-note p.irr-note-sub { color: var(--muted); font-size: 11.5px; }
+.irr-note b { color: var(--vermilion); font-weight: 600; }
+.irr-ref-h { margin: 0 0 4px; font-size: 12.8px; font-weight: 700; color: var(--vermilion); }
+.irr-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 11.3px; }
+.irr-table th, .irr-table td { border: 1px solid var(--line); padding: 4px 4px; text-align: center; }
+.irr-table th { background: var(--card); color: var(--muted); font-weight: 600; }
+.irr-table td b { color: var(--vermilion); }
+.irr-sky { fill: #1c2333; }
+.irr-sun { filter: drop-shadow(0 0 8px rgba(246,199,116,.6)); }
+.irr-sun-label { fill: #7a3a12; font-size: 12px; font-weight: 700; }
+.irr-ray { stroke: #f6c774; stroke-width: 1.4; opacity: .72; }
+.irr-earth { stroke: #0f1520; stroke-width: 1.4; }
+.irr-night { fill: rgba(8,12,20,.62); }
+.irr-meridian { fill: none; stroke: rgba(255,255,255,.30); stroke-width: .9; }
+.irr-axis { stroke: #e8956a; stroke-width: 1.6; }
+.irr-normal { stroke: rgba(255,255,255,.36); stroke-width: .9; stroke-dasharray: 3 3; }
+.irr-normal-label { fill: #9aa4b2; font-size: 8px; }
+.irr-tilt-arc { fill: none; stroke: #fff2b8; stroke-width: 1.2; opacity: .85; }
+.irr-tilt-label { fill: #f0c9a0; font-size: 10px; font-weight: 600; }
+.irr-tilt-label-muted { fill: #9aa4b2; font-size: 8.4px; }
+.irr-pole { fill: #e8956a; }
+.irr-pole-s { fill: #7fb6de; }
+.irr-pole-label { fill: #f0c9a0; font-size: 11px; font-weight: 600; }
+.irr-pole-label-s { fill: #a9cbe6; }
+.irr-lat { stroke-width: 1.1; stroke-dasharray: 4 3; }
+.irr-tropic-n { stroke: #e8956a; }
+.irr-tropic-s { stroke: #7fb6de; }
+.irr-equator { stroke: rgba(255,255,255,.55); }
+.irr-lat-label { font-size: 8.6px; paint-order: stroke; stroke: #1c2333; stroke-width: 2.6px; stroke-linejoin: round; }
+.irr-lat-label.irr-tropic-n { fill: #e8956a; }
+.irr-lat-label.irr-tropic-s { fill: #7fb6de; }
+.irr-lat-label.irr-equator { fill: #e6ece0; }
+.irr-direct-dot { fill: #fff2b8; stroke: var(--vermilion); stroke-width: 2; filter: drop-shadow(0 0 4px rgba(255,242,184,.9)); }
+.irr-direct-label { fill: #fff2b8; font-size: 9px; font-weight: 600; paint-order: stroke; stroke: #1c2333; stroke-width: 3px; }
+.irr-moon-orbit { fill: none; stroke: rgba(127,182,222,.55); stroke-width: 1; stroke-dasharray: 3 4; }
+.irr-moon { fill: #cfc9bd; stroke: #0f1520; stroke-width: 1; }
+.irr-moon-dark { fill: rgba(8,12,20,.72); }
+.irr-moon-label { fill: #d7dce4; font-size: 9px; font-weight: 600; paint-order: stroke; stroke: #1c2333; stroke-width: 2.4px; }
+.irr-orbit-inset { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 1; stroke-dasharray: 3 3; }
+.irr-inset-sun { fill: #f6c774; }
+.irr-inset-axis { stroke: rgba(255,255,255,.62); stroke-width: 1.15; stroke-linecap: round; }
+.irr-inset-axis.cur { stroke: #fff2b8; stroke-width: 1.4; }
+.irr-inset-pos { fill: rgba(255,255,255,.32); }
+.irr-inset-pos.cur { fill: #e8956a; stroke: #fff2b8; stroke-width: 1; }
+.irr-inset-tilt { fill: #f0c9a0; font-size: 8px; }
+.irr-inset-view { fill: #fff2b8; font-size: 8.8px; font-weight: 600; }
+.irr-inset-view-ray { stroke: rgba(246,199,116,.55); stroke-width: 1; stroke-dasharray: 2 2; }
+.irr-inset-view-ring { fill: none; stroke: #f6c774; stroke-width: 1.2; }
+.irr-inset-view-cap { fill: #f6c774; font-size: 7.6px; font-weight: 600; paint-order: stroke; stroke: #1c2333; stroke-width: 2.4px; }
+.irr-stat-view { margin-top: 3px; padding-top: 5px; border-top: 1px dashed var(--line); }
+.irr-stat-view > div { color: var(--muted); font-size: 11.3px; line-height: 1.6; }
+.irr-inset-label { fill: #9aa4b2; font-size: 8.4px; letter-spacing: .4px; }
+.irr-inset-head { fill: #cdd6e2; font-size: 9px; font-weight: 600; letter-spacing: .2px; }
+.solar-explain { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
+.sol-explain-col { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+.sol-explain-col h4 { margin: 0 0 8px; font-size: 14px; color: var(--vermilion); font-weight: 600; }
+.sol-explain-col p { margin: 0 0 10px; font-size: 13px; line-height: 1.75; color: var(--ink); }
+.sol-explain-col p:last-child { margin-bottom: 0; }
+.sol-tilt-svg { display: block; width: 100%; max-width: 280px; margin: 4px auto 10px; height: auto; }
+.sol-tilt-ground { stroke: var(--line); stroke-width: 2; }
+.sol-tilt-cap { fill: var(--muted); font-size: 11px; }
+.sol-tilt-earth { fill: var(--azure); }
+.sol-tilt-normal { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; }
+.sol-tilt-axis { stroke: var(--vermilion); stroke-width: 1.4; }
+.sol-tilt-pole { fill: var(--vermilion); font-size: 11px; }
+.sol-tilt-arc { fill: none; stroke: var(--vermilion); stroke-width: 1.4; }
+.sol-tilt-deg { fill: var(--vermilion); font-size: 13px; font-weight: 600; }
+.sol-gal-disc { fill: var(--azure); opacity: .12; stroke: var(--azure); stroke-width: 1; stroke-opacity: .5; }
+.sol-gal-wave { fill: none; stroke: var(--vermilion); stroke-width: 2; }
+.sol-gal-mid { stroke: var(--muted); stroke-width: .8; stroke-dasharray: 3 4; }
+.sol-gal-sun { fill: var(--vermilion); stroke: var(--vermilion); stroke-width: 1; }
+.sol-gal-sunlabel { fill: var(--vermilion); font-size: 11px; font-weight: 600; }
+.sol-gal-amp { stroke: var(--muted); stroke-width: .8; stroke-dasharray: 2 3; }
+.sol-gal-amptext { fill: var(--muted); font-size: 10px; }
+.sol-caveat { color: var(--muted) !important; font-size: 12px !important; }
+
+/* ===== 给外行看：一张图读懂历法难题 ===== */
+.solar-plain { margin-top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+.sol-plain-title { margin: 0 0 6px; font-size: 16px; color: var(--vermilion); font-weight: 600; }
+.sol-plain-lead { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.75; }
+.sol-plain-sub { margin: 0 0 10px; font-size: 14px; color: var(--vermilion); font-weight: 600; }
+.sol-cal-svg { display: block; width: 100%; max-width: 620px; margin: 0 auto; height: auto; }
+.sol-cal-frame { fill: var(--paper); stroke: var(--line); stroke-width: 1; }
+.sol-cal-sec { fill: var(--vermilion); font-size: 13px; font-weight: 600; }
+.sol-cal-lbl { fill: var(--muted); font-size: 12px; }
+.sol-cal-val { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.sol-cal-bar-y { fill: var(--vermilion); opacity: .78; }
+.sol-cal-bar-b { fill: var(--azure); opacity: .78; }
+.sol-cal-line { fill: var(--ink); font-size: 12px; }
+.sol-cal-div { stroke: var(--line); stroke-width: 1; }
+.sol-cal-eq { fill: var(--card); stroke: var(--line); stroke-width: 1; }
+.sol-cal-eq-t { fill: var(--muted); font-size: 12px; }
+.sol-cal-eq-n { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.sol-cal-eq-sign { fill: var(--vermilion); font-size: 18px; font-weight: 600; }
+.sol-cal-step { fill: var(--azure-soft); stroke: var(--azure); stroke-opacity: .45; stroke-width: 1; }
+.sol-cal-step-t { fill: var(--azure); font-size: 12px; font-weight: 600; }
+.sol-cal-step-n { fill: var(--muted); font-size: 11px; }
+.sol-cal-arrow { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.sol-cal-concl { fill: var(--vermilion); font-size: 13px; font-weight: 600; }
+.sol-cal-foot { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.75; }
+
+@media (max-width: 900px) {
+  .solar-explain { grid-template-columns: 1fr; }
+  .irr-grid, .irr-notes { grid-template-columns: 1fr; }
+  .irr-notes .irr-note:nth-child(2) { grid-row: auto; }
+}
+@media (max-width: 760px) {
+  .solar-page { padding: 16px 14px 22px; }
+  .solar-toolbar { gap: 10px; }
+  .sol-field input[type=range] { width: 90px; }
+  .solar-readout { font-size: 11px; gap: 6px 12px; }
+  .solar-stage { padding: 6px; }
+  .sol-explain-col { padding: 14px 12px; }
+  .solar-plain { padding: 14px 12px; }
+}
+
+/* ===== 伏羲钟 · 复刻「望舒月鉴」钟面布局（浅纸四象配色） ===== */
+.fz-layout { display: grid; grid-template-columns: minmax(230px, .82fr) minmax(0, 2.1fr); gap: 20px; align-items: center; margin-top: 10px; }
+.fz-info { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 18px 16px; box-shadow: inset 0 0 0 5px rgba(217, 207, 186, .25); }
+.fz-brand { display: flex; align-items: center; gap: 9px; font-size: 30px; font-weight: 600; letter-spacing: .14em; line-height: 1.2; color: var(--ink); }
+.fz-brand span { color: var(--vermilion); }
+.fz-seal { font-style: normal; font-size: 10px; line-height: 1.1; font-weight: 700; color: var(--card); background: var(--vermilion); border-radius: 4px; padding: 4px 5px; letter-spacing: .06em; writing-mode: vertical-rl; box-shadow: inset 0 0 0 1px rgba(250, 247, 239, .5); }
+.fz-sub { font-size: 11px; color: var(--muted); letter-spacing: .18em; margin-top: 5px; }
+.fz-hr { height: 1px; background: linear-gradient(90deg, var(--vermilion), rgba(164, 51, 47, .08)); margin: 11px 0 9px; }
+.fz-clock { font-size: clamp(32px, 3.6vw, 44px); font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; line-height: 1.2; color: var(--ink); }
+.fz-meta { display: flex; gap: 10px; align-items: center; margin-top: 4px; font-size: 12px; color: var(--muted); letter-spacing: .08em; }
+.fz-meta span:first-child { color: var(--vermilion); }
+.fz-meta span:last-child { margin-left: auto; }
+.fz-rows { margin-top: 10px; }
+.fz-row { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; line-height: 1.6; }
+.fz-row:last-child { border-bottom: none; }
+.fz-row b { display: block; font-size: 10.5px; font-weight: 400; letter-spacing: .22em; color: var(--muted); margin-bottom: 1px; }
+.fz-row span { color: var(--ink); }
+.fz-dim { color: var(--muted); font-size: 11px; }
+.fz-note { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed var(--line); font-size: 11px; line-height: 1.7; color: var(--muted); }
+.fz-stage { width: 100%; max-width: 760px; margin: 0 auto; }
+.fz-dial { display: block; width: 100%; height: auto; font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif; }
+.fz-rim { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.fz-gua { cursor: pointer; }
+.fz-gua:focus { outline: none; }
+.fz-hit { fill: transparent; stroke: transparent; }
+.fz-bar { fill: none; stroke: var(--ink-soft); stroke-width: 2.7; stroke-linecap: round; }
+.fz-gua-name { font-family: inherit; fill: var(--muted); }
+.fz-gua:hover .fz-hit, .fz-gua:focus .fz-hit { fill: var(--vermilion-soft); stroke: var(--vermilion); stroke-width: 1; }
+/* 画卦成卦后才点亮：阳爻朱砂、阴爻墨黑，卦名墨色加粗、卦位浅朱底；未画出的卦保持灰度 */
+.fz-gua.lit .fz-hit, .fz-gua.done .fz-hit { fill: var(--vermilion-soft); stroke: var(--vermilion); stroke-width: .8; }
+.fz-gua.lit .fz-bar, .fz-gua.done .fz-bar { stroke-width: 3.2; }
+.fz-gua.lit .fz-bar.yang, .fz-gua.done .fz-bar.yang { stroke: var(--vermilion); }
+.fz-gua.lit .fz-bar.yin, .fz-gua.done .fz-bar.yin { stroke: var(--ink); }
+.fz-gua.lit .fz-gua-name, .fz-gua.done .fz-gua-name { fill: var(--ink); font-weight: 700; }
+.fz-term, .fz-hour, .fz-minnum { font-family: inherit; }
+.fz-term.cur { fill: var(--vermilion) !important; font-weight: 700; }
+.fz-hour.cur { fill: var(--vermilion) !important; font-weight: 700; }
+.fz-sc-arc.cur { fill: var(--vermilion-soft) !important; }
+.fz-sky-bg { fill: var(--card); }
+.fz-hand { fill: var(--ink); stroke: var(--ink); stroke-width: .8; }
+.fz-hand-min { fill: var(--vermilion); }
+.fz-hub { fill: var(--vermilion); stroke: var(--ink); stroke-width: 1; }
+.fz-hub-core { fill: var(--ink); }
+.fz-crown-title { fill: var(--vermilion); font-size: 15px; letter-spacing: 5px; font-family: inherit; }
+.fz-crown-mark { fill: var(--vermilion); }
+.fz-crown-name { fill: var(--ink); font-size: 40px; font-weight: 700; font-family: inherit; }
+.fz-crown-yao { fill: var(--ink); font-size: 20px; font-family: inherit; }
+.fz-crown-sub { fill: var(--muted); font-size: 14.5px; font-family: inherit; }
+.fz-crown-foot { fill: var(--muted); font-size: 13.5px; letter-spacing: .5px; font-family: inherit; }
+@keyframes fzBreathe { 0%, 100% { stroke-width: 7.4; } 50% { stroke-width: 9; } }
+.fz-breathe { animation: fzBreathe 2s ease-in-out infinite; }
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  .fz-layout { grid-template-columns: 1fr; }
+  .fz-stage { order: -1; max-width: 620px; }
+}
+
+/* 分卦值日 · 天盘／地盘画卦图（复刻伏羲钟钟面样板：去时钟计时，只留原书图3-8 内容） */
+.zh-pan-list { display: flex; flex-direction: column; align-items: center; gap: 30px; margin-top: 6px; }
+.zh-pan-block { width: 100%; max-width: 1120px; text-align: center; }
+.zh-pan-block h4 { margin: 0 0 4px; font-size: 14px; color: var(--vermilion); font-weight: 500; }
+.zh-dial, .fy-circle { width: 100%; max-width: 1080px; margin: 0 auto; }
+.fy-matrix .m64-head { min-height: 44px; font-size: 12px; }
+.fy-matrix .m64-cell { min-height: 68px; }
+.fy-matrix .m64-name { font-size: 12px; }
+.fy-matrix .m64-no { font-size: 10px; }
+
+/* 分卦值日 · 天盘／地盘：太极鱼眼、四正半幅可画卦、内圈节气与芒线 */
+.zh-taiji-bg { fill: var(--card); stroke: var(--ink); stroke-width: 1.2; }
+.zh-taiji-dark { fill: var(--ink); }
+.zh-taiji-eye.light { fill: var(--card); }
+.zh-taiji-eye.dark { fill: var(--ink); }
+.zh-og-name { font-size: 24px; font-weight: 700; fill: var(--muted); font-family: inherit; }
+.zh-outer-gua { cursor: pointer; }
+.zh-outer-gua:focus { outline: none; }
+.zh-outer-gua .zhob { fill: var(--ink-soft); }
+.zh-outer-gua .zhob.yin { fill: var(--ink-soft); }
+.zh-outer-gua.lit .zhob.yang { fill: var(--vermilion); }
+.zh-outer-gua.lit .zhob.yin { fill: var(--ink); }
+.zh-outer-gua.lit .zh-og-name { fill: var(--ink); }
+.zh-outer-gua .zh-og-hit { fill: transparent; }
+.zh-outer-gua:hover .zh-og-hit, .zh-outer-gua:focus .zh-og-hit { fill: var(--vermilion-soft); }
+
+/* ===== 伏羲卦序 · 爻动全貌（第三章第六节，书页169–170） ===== */
+.xudong-page { padding: 24px 26px 28px; }
+.xd-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0 18px; }
+.xd-stat { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.xd-stat b { font-size: 19px; color: var(--vermilion); font-weight: 600; letter-spacing: .02em; line-height: 1.25; }
+.xd-stat span { font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+.xd-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
+.xd-col h3 { margin: 0 0 8px; font-size: 14px; color: var(--vermilion); font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.xd-col h3 span { font-size: 11px; color: var(--muted); font-weight: 400; }
+.xd-table { width: 100%; border-collapse: collapse; font-size: 12.5px; color: var(--ink); }
+.xd-table th, .xd-table td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; line-height: 1.5; }
+.xd-table thead th { background: var(--card); color: var(--muted); font-weight: 600; font-size: 11.5px; white-space: nowrap; border-top: 1px solid var(--line); }
+.xd-group td { background: var(--azure-soft); color: var(--azure); font-size: 11.5px; letter-spacing: .08em; padding: 3px 6px; border-bottom-color: var(--azure-soft); }
+.xd-xu { width: 28px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.xd-gua { white-space: nowrap; }
+.xd-sym { font-size: 19px; color: var(--ink); font-family: "Apple Symbols", "Segoe UI Symbol", serif; margin-right: 4px; vertical-align: -2px; }
+.xd-four { font-size: 9.5px; color: var(--vermilion); margin-left: 3px; }
+.xd-move { color: var(--muted); white-space: nowrap; font-size: 12px; }
+.xd-pos { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.xd-pos.xd-shift { font-weight: 700; color: var(--vermilion); }
+.xd-day { width: 84px; color: var(--muted); white-space: nowrap; font-size: 11.5px; }
+@media (max-width: 860px) {
+  .xd-cols { grid-template-columns: 1fr; }
+  .xd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ===== 六爻卦解读附注：卦序定位 · 逐爻值日 · 编者按 ===== */
+.six-note { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+.six-note h4 { margin: 0 0 8px; font-size: 13px; color: var(--vermilion); font-weight: 600; letter-spacing: .02em; }
+.six-note-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.six-note-grid > div { border: 1px solid var(--line); border-radius: 4px; background: var(--card); padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.six-note-grid span { font-size: 11px; color: var(--muted); }
+.six-note-grid b { font-size: 17px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.six-note-grid b small { font-size: 11px; color: var(--muted); font-weight: 400; }
+.six-note-grid em { font-style: normal; font-size: 11px; color: var(--muted); line-height: 1.5; }
+.six-note-tip { margin: 10px 0 0; font-size: 12px; line-height: 1.75; color: var(--muted); }
+.six-note-tip b { color: var(--ink); }
+.reading .qiji-duty { margin-top: 14px; padding: 12px 12px; }
+.editor-note { margin-top: 14px; padding: 10px 12px; border-left: 3px solid var(--azure); background: var(--azure-soft); font-size: 12px; line-height: 1.8; color: var(--muted); }
+.editor-note b { color: var(--azure); margin-right: 6px; }
+@media (max-width: 680px) { .six-note-grid { grid-template-columns: 1fr; } }
+
+/* ===== 表3-1 · 伏羲六十四卦分卦值日表（书页170） ===== */
+.fuxi-duty-table.t31 td { vertical-align: top; }
+.fuxi-duty-table.t31 th span { display: block; font-weight: 400; font-size: 10.5px; }
+.fuxi-duty-table.t31 td small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; margin-top: 2px; line-height: 1.4; }
+.fuxi-duty-table.t31 .ft-month { white-space: nowrap; font-weight: 600; }
+.fuxi-duty-table.t31 .ft-days { white-space: nowrap; color: var(--muted); }
+.fuxi-duty-table.t31 .ft-guas { line-height: 1.9; }
+.fuxi-duty-table.t31 .ft-guas i { font-style: normal; font-size: 10px; color: var(--ink-soft); margin-left: 1px; }
+.fuxi-duty-table.t31 .ft-outer b { color: var(--ink); }
+.fuxi-duty-table.t31 .fuxi-half { text-align: center; background: var(--card); color: var(--muted); font-size: 11.5px; vertical-align: middle; white-space: nowrap; }
+
+/* ===== 上编源流年表（第一章 连山历、第二章 归藏历） ===== */
+.sol-origin { margin-top: 22px; }
+.sol-origin summary { color: var(--vermilion); font-weight: 600; font-size: 13px; }
+.origin-wrap { margin-top: 10px; overflow-x: auto; }
+.origin-table { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--ink); }
+.origin-table th, .origin-table td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; line-height: 1.6; vertical-align: top; }
+.origin-table thead th { background: var(--card); color: var(--muted); font-weight: 600; white-space: nowrap; }
+.origin-table tr.origin-chapter td { background: var(--azure-soft); color: var(--azure); font-weight: 600; }
+.origin-table td.og-year { white-space: nowrap; color: var(--vermilion); }
+.origin-table td.og-place { white-space: nowrap; font-weight: 600; }
+.origin-table td.og-page { white-space: nowrap; color: var(--muted); text-align: right; }
+
+/* ===== 第五章 · 卦序探索史与逆／正二进制对照 ===== */
+.fy-history { margin-top: 18px; }
+.fy-history summary { color: var(--vermilion); font-weight: 600; font-size: 13px; }
+.fy-history-body { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.fy-timeline { margin: 0; padding-left: 20px; font-size: 12.5px; line-height: 1.95; color: var(--ink); }
+.fy-timeline li span { color: var(--muted); font-size: 11px; margin-left: 4px; }
+.fy-bin { display: flex; flex-direction: column; gap: 10px; }
+.fy-bin-card { border: 1px solid var(--line); border-radius: 5px; background: var(--card); padding: 10px 12px; font-size: 12px; line-height: 1.75; color: var(--muted); }
+.fy-bin-card b { color: var(--ink); }
+@media (max-width: 820px) { .fy-history-body { grid-template-columns: 1fr; } }
+
+/* ===== 太阴历值日推演 · 354／384 爻日 ===== */
+.taiyin-page h3 { margin: 20px 0 8px; font-size: 14px; color: var(--vermilion); font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.taiyin-page h3 span { font-size: 11px; color: var(--muted); font-weight: 400; }
+.ty-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0 18px; }
+.ty-stat { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.ty-stat b { font-size: 19px; color: var(--vermilion); font-weight: 600; letter-spacing: .02em; line-height: 1.25; }
+.ty-stat span { font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+.ty-controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--card); }
+.ty-controls label { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.ty-controls select, .ty-controls input[type="number"] { font: inherit; font-size: 12px; color: var(--ink); background: var(--bg, transparent); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; }
+.ty-controls input[type="number"] { width: 64px; font-variant-numeric: tabular-nums; }
+.ty-controls input[type="range"] { width: 160px; accent-color: var(--vermilion); }
+.ty-day-ctl span { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.ty-result { margin-top: 10px; }
+.ty-result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ty-result-cell { border: 1px solid var(--line); border-radius: 4px; background: var(--card); padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ty-result-cell > span { font-size: 11px; color: var(--muted); }
+.ty-result-cell > div { font-size: 15px; color: var(--ink); line-height: 1.4; }
+.ty-result-cell > div b { font-weight: 600; font-size: 18px; color: var(--vermilion); font-variant-numeric: tabular-nums; }
+.ty-result-cell > div small { font-size: 11px; color: var(--muted); font-weight: 400; }
+.ty-result-cell em { font-style: normal; font-size: 11px; color: var(--muted); line-height: 1.55; }
+.ty-sym { font-size: 19px; color: var(--ink); font-family: "Apple Symbols", "Segoe UI Symbol", serif; margin-right: 4px; vertical-align: -2px; }
+.ty-months-wrap, .ty-384-wrap, .ty-19-wrap { overflow-x: auto; }
+.ty-table { width: 100%; border-collapse: collapse; font-size: 12.5px; color: var(--ink); }
+.ty-table th, .ty-table td { border-bottom: 1px solid var(--line); padding: 4px 7px; text-align: left; line-height: 1.55; }
+.ty-table thead th { background: var(--card); color: var(--muted); font-weight: 600; font-size: 11.5px; white-space: nowrap; border-top: 1px solid var(--line); }
+.ty-table thead th span { display: block; font-weight: 400; font-size: 10.5px; }
+.ty-table sup { font-size: 9.5px; color: var(--vermilion); margin-left: 3px; }
+.ty-table .ty-xu { width: 34px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ty-table .ty-mno { white-space: nowrap; font-weight: 600; }
+.ty-table .ty-mno i { font-style: normal; font-size: 10px; color: var(--vermilion); margin-left: 4px; }
+.ty-table .ty-range, .ty-table .ty-days, .ty-table .ty-solar, .ty-table .ty-lichun, .ty-table .ty-sum { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ty-table .ty-guas { color: var(--muted); font-size: 11.5px; }
+.ty-table .ty-gua { white-space: nowrap; }
+.ty-table .ty-wen, .ty-table .ty-common, .ty-table .ty-solar, .ty-table .ty-lichun, .ty-table .ty-note, .ty-table .ty-sum { color: var(--muted); font-size: 11.5px; }
+.ty-table .ty-yaos { white-space: nowrap; }
+.ty-table .ty-yaos span { display: inline-block; min-width: 18px; text-align: center; border: 1px solid var(--line); border-radius: 3px; margin-right: 2px; color: var(--ink); font-size: 11px; }
+.ty-table tr.ty-not-duty { background: var(--card); color: var(--muted); opacity: .72; }
+.ty-table tr.ty-not-duty .ty-common { color: var(--vermilion); }
+.ty-table tr.ty-leap-month td, .ty-table tr.ty-leap-year td { background: var(--azure-soft); }
+.ty-table tr.ty-leap-year .ty-days { color: var(--azure); font-weight: 600; }
+.ty-list { margin-top: 18px; }
+.ty-list summary { color: var(--vermilion); font-weight: 600; font-size: 13px; }
+.ty-384-wrap, .ty-19-wrap { margin-top: 10px; }
+.ty-calc-note { margin-top: 12px; padding: 10px 12px; border-left: 3px solid var(--azure); background: var(--azure-soft); font-size: 12px; line-height: 1.85; color: var(--muted); }
+.ty-calc-note b { color: var(--azure); }
+@media (max-width: 900px) { .ty-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ty-result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .ty-result-grid { grid-template-columns: 1fr; } .ty-controls input[type="range"] { width: 110px; } }
+
+/* ===== 伏羲卦序 · 爻动全貌：画卦区与成卦摘要 ===== */
+.xd-draw { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin: 4px 0 18px; }
+.xd-draw-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; }
+.xd-draw-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; }
+.xd-draw .yao-list { margin: 0; }
+.xd-draw-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.xd-draw-side .hint { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.65; }
+.xd-result { margin-top: 2px; }
+.xd-result-empty { margin: 0; font-size: 12px; color: var(--muted); }
+.xd-result-inner { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid var(--vermilion-soft); border-radius: 6px; background: var(--vermilion-soft); }
+.xd-result-sym { font-size: 30px; line-height: 1; color: var(--vermilion); font-family: "Apple Symbols", "Segoe UI Symbol", serif; }
+.xd-result-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.xd-result-txt b { font-size: 15px; color: var(--ink); font-weight: 600; }
+.xd-result-txt b small { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.xd-result-txt em { font-style: normal; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+.xd-row[data-gua] { cursor: pointer; }
+.xd-row[data-gua]:hover td { background: var(--card); }
+.xd-row.lit td { background: var(--vermilion-soft); }
+.xd-row.lit .xd-gua { color: var(--vermilion); font-weight: 600; }
+.xd-row.lit .xd-sym { color: var(--vermilion); }
+.xd-row.xd-cur td { box-shadow: inset 0 1px 0 var(--vermilion), inset 0 -1px 0 var(--vermilion); }
+@media (max-width: 680px) {
+  .xd-draw-body { grid-template-columns: 1fr; gap: 10px; }
+  .xd-draw .yao-list { justify-content: center; }
+}

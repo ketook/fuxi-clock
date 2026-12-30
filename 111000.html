@@ -10,8 +10,19 @@
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <link rel="stylesheet" href="huagua/styles.css?v=ce31a2f8">
 <style>
+  /* 返回伏羲钟主页引导链接（页眉 + 页脚） */
+  header{position:relative}
+  .home-link,.home-foot{display:inline-flex;align-items:center;gap:5px;text-decoration:none;
+    color:var(--azure);border:1px solid var(--line);border-radius:3px;background:var(--card);
+    transition:color .2s,border-color .2s,background .2s}
+  .home-link{position:absolute;top:0;right:0;padding:4px 12px;font-size:12.5px;letter-spacing:.04em}
+  .home-link:hover,.home-link:focus-visible{color:var(--vermilion);border-color:var(--vermilion);background:var(--vermilion-soft)}
+  .home-foot{padding:3px 10px;font-size:12px;letter-spacing:.03em;opacity:.86}
+  .home-foot:hover,.home-foot:focus-visible{opacity:1;color:var(--vermilion);border-color:var(--vermilion);background:var(--vermilion-soft)}
+  @media (max-width:640px){.home-link{position:static;display:inline-flex;margin-bottom:8px}}
   /* 底部可途科技版权条 */
-  .ketoo-copy{flex:0 0 100%;display:inline-flex;align-items:center;gap:8px;width:fit-content;
+  .foot-row{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:2px}
+  .ketoo-copy{display:inline-flex;align-items:center;gap:8px;
     text-decoration:none;color:var(--muted);opacity:.78;transition:opacity .2s;cursor:pointer}
   .ketoo-copy:hover,.ketoo-copy:focus-visible{opacity:1}
   .ketoo-copy img{display:block;height:20px;width:auto}
@@ -22,6 +33,7 @@
 <body>
 <div class="paper">
   <header>
+    <a class="home-link" href="index.html" title="返回伏羲钟主页">← 返回伏羲钟主页</a>
     <p class="eyebrow">张远山《伏羲之道》伏羲钟·交互学习</p>
     <h1>画卦</h1>
     <p class="sub">这是《伏羲之道》的交互画卦学习页：十二个标签循原书次第，由太阳系运行、一爻至六爻画卦，直到七集六阶、伏羲卦序、分卦值日、十二辟卦、太阴历值日、正二进制方圆图与伏羲钟。操作很简单——在画卦页自下而上点击六爻即成卦，也可直接点图中卦位填入，或「随机一卦」；卦成之后，图中该卦点亮，旁边给出书上的原文解读、爻动序位与值日。各页画卦互不影响，随时可重置；点已点亮的卦位即熄灭重画。不懂易学也不妨先随手画一卦，再从上往下读下去。</p>
@@ -38,10 +50,13 @@
   <footer>
     <span id="footerNote">张远山《伏羲之道》交互学习 · 画卦、读卦、观历法</span>
     <span>阳爻朱砂 · 阴爻墨黑</span>
-    <a class="ketoo-copy" href="https://www.ketoo.top" target="_blank" rel="noopener" title="点击访问官网 www.ketoo.top">
-      <img src="assets/ketoo-logo-muted.png" alt="可途科技 Logo">
-      <span>© <span id="ketoo-year">2026</span> 可途科技 保留所有权利</span>
-    </a>
+    <div class="foot-row">
+      <a class="ketoo-copy" href="https://www.ketoo.top" target="_blank" rel="noopener" title="点击访问官网 www.ketoo.top">
+        <img src="assets/ketoo-logo-muted.png" alt="可途科技 Logo">
+        <span>© <span id="ketoo-year">2026</span> 可途科技 保留所有权利</span>
+      </a>
+      <a class="home-foot" href="index.html" title="返回伏羲钟主页">返回伏羲钟主页 →</a>
+    </div>
   </footer>
 </div>
 <script src="huagua/data.js?v=de325f6d"></script>

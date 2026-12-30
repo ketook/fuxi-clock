@@ -310,6 +310,27 @@ body.night .panel{opacity:.96}
 .tai-btn:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 .tai-btn:hover .dl-tip,.tai-btn:focus-visible .dl-tip{opacity:1;visibility:visible;transform:none}
 @media (hover:none){.tai-btn:active .dl-tip{opacity:1;visibility:visible;transform:none}}
+/* 访问与下载统计标签：左下角，悬停展开详细统计 */
+.stat-chip{position:fixed;left:clamp(10px,1.5vw,22px);bottom:clamp(10px,1.6vh,18px);z-index:30;
+  display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid rgba(200,184,138,.24);
+  border-radius:6px;background:rgba(14,18,22,.32);color:rgba(244,243,239,.72);
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  font-size:11px;line-height:1.5;letter-spacing:.04em;white-space:nowrap;
+  opacity:.62;transition:opacity .25s,color .25s,border-color .25s;cursor:default;
+  -webkit-tap-highlight-color:transparent;outline:none}
+.stat-chip:hover,.stat-chip:focus-visible{opacity:1;color:#f4f3ef;border-color:rgba(200,184,138,.6)}
+.stat-chip:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+.stat-chip svg{display:block;flex:none;opacity:.82}
+.stat-chip b{font-weight:400;color:rgba(200,184,138,.94);font-variant-numeric:tabular-nums}
+.stat-chip[hidden]{display:none}
+.stat-chip .stat-sep{opacity:.45}
+.stat-chip .dl-tip{left:0;right:auto}
+.stat-chip .dl-tip::after{right:auto;left:10px}
+.stat-chip:hover .dl-tip,.stat-chip:focus-visible .dl-tip{opacity:1;visibility:visible;transform:none}
+.stat-chip .dl-tip i{font-style:normal;color:#f4f3ef;font-variant-numeric:tabular-nums}
+.dl-tip .dl-count{display:block;color:rgba(244,243,239,.88);font-size:11px;margin-top:1px}
+.dl-tip .dl-count[hidden]{display:none}
+@media (hover:none){.stat-chip:active .dl-tip{opacity:1;visibility:visible;transform:none}}
 /* 版权徽标：右下角小 Logo，悬停显示版权信息，点击访问可途科技官网 */
 .ketoo-wrap{position:relative;display:flex;align-items:center;justify-content:flex-end}
 /* 桥接悬停热区：填满 Logo 与上方版权卡牌之间的空隙，鼠标上移时卡牌不消失 */
@@ -400,17 +421,23 @@ body.night .panel{opacity:.96}
 </div>
 <!-- 底部托盘：Windows / Apple 桌面版下载占位 + 可途科技版权徽标
      后续安装包上传后，给对应 .dl-btn 加上 data-href="downloads/xxx.exe"（或 .dmg / .pkg）即可启用点击下载 -->
+<!-- 访问与下载统计标签（数据来自 /api/stats，接口不可用时自动隐藏） -->
+<div class="stat-chip" id="stat-chip" tabindex="0" role="status" aria-label="本站访问与下载统计" aria-describedby="stat-tip" hidden>
+  <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8.5h2.7l1.6-4.2 2.3 7.4 1.7-4.6 1.1 1.4h4.6"/></svg>
+  <span>访问 <b id="stat-v">—</b></span><span class="stat-sep" aria-hidden="true">·</span><span>下载 <b id="stat-d">—</b></span>
+  <span class="dl-tip" id="stat-tip" role="tooltip"><b>伏羲钟 · 访问统计</b><span>累计访问 <i id="stat-tip-v">—</i> 次</span><span>Windows 桌面版下载 <i id="stat-tip-w">—</i> 次</span><span>macOS 桌面版下载 <i id="stat-tip-m">—</i> 次</span></span>
+</div>
 <div class="bottom-dock">
   <div class="dl-group" aria-label="桌面版下载">
     <span class="dl-btn" data-os="windows" role="img" tabindex="0" aria-label="Windows 桌面版下载，即将推出" aria-describedby="dl-tip-win">
       <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M2 3.55 10.55 2.4v9.15H2V3.55Zm9.65-1.32L22 1v10.55h-10.35V2.23ZM2 12.45h8.55v9.15L2 20.45v-8Zm9.65 0H22V23l-10.35-1.23V12.45Z"/></svg>
       <svg class="dl-arrow" viewBox="0 0 12 12" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.4v5.5M3.6 5.1 6 7.5l2.4-2.4M2 9.8h8"/></svg>
-      <span class="dl-tip" id="dl-tip-win" role="tooltip"><b>Windows 桌面版</b><span>动态壁纸 / 屏保安装包 · 即将开放下载</span></span>
+      <span class="dl-tip" id="dl-tip-win" role="tooltip"><b>Windows 桌面版</b><span>动态壁纸 / 屏保安装包 · 即将开放下载</span><span class="dl-count" data-dl-count="windows" hidden></span></span>
     </span>
     <span class="dl-btn" data-os="apple" role="img" tabindex="0" aria-label="Apple macOS 桌面版下载，即将推出" aria-describedby="dl-tip-mac">
       <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.19-1.72-1.36-.14-2.66.8-3.35.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.18-1.54 2.67-.39 6.62 1.1 8.78.73 1.06 1.6 2.25 2.75 2.2 1.1-.04 1.52-.71 2.86-.71 1.34 0 1.72.71 2.88.69 1.19-.02 1.94-1.08 2.66-2.14.84-1.23 1.19-2.42 1.21-2.48-.03-.01-2.3-.88-2.31-3.53ZM14.9 6.24c.61-.74 1.02-1.77.91-2.8-.88.04-1.95.59-2.58 1.32-.56.65-1.05 1.7-.92 2.7.98.08 1.98-.5 2.59-1.22Z"/></svg>
       <svg class="dl-arrow" viewBox="0 0 12 12" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.4v5.5M3.6 5.1 6 7.5l2.4-2.4M2 9.8h8"/></svg>
-      <span class="dl-tip" id="dl-tip-mac" role="tooltip"><b>Apple / macOS 桌面版</b><span>动态壁纸 / 屏保安装包 · 即将开放下载</span></span>
+      <span class="dl-tip" id="dl-tip-mac" role="tooltip"><b>Apple / macOS 桌面版</b><span>动态壁纸 / 屏保安装包 · 即将开放下载</span><span class="dl-count" data-dl-count="mac" hidden></span></span>
     </span>
   </div>
   <a class="tai-btn" href="111000.html" aria-label="伏羲画卦：泰卦（进入伏羲画卦）" aria-describedby="tai-tip">
@@ -1630,12 +1657,60 @@ window.addEventListener("online", () => syncTime());
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastSyncAt > 5 * 60000) syncTime(); });
 /* 版权徽标：年份随当前年份自动更新 */
 (function () { const y = document.getElementById("ketoo-year"); if (y) y.textContent = new Date().getFullYear(); })();
+/* 访问与下载统计：Cloudflare Pages Functions（/api/stats）；GitHub Pages 等静态镜像无此接口时自动隐藏统计标签 */
+(function () {
+  const chip = document.getElementById("stat-chip");
+  if (!chip || !/^https?:$/.test(location.protocol)) return;
+  const fmt = n => Number(n || 0).toLocaleString("zh-CN");
+  let cur = null;
+  function render(s) {
+    if (!s || !s.downloads) return;
+    cur = s;
+    chip.hidden = false;
+    const set = (id, val) => { const n = document.getElementById(id); if (n) n.textContent = fmt(val); };
+    set("stat-v", s.visits);
+    set("stat-d", s.downloads.total);
+    set("stat-tip-v", s.visits);
+    set("stat-tip-w", s.downloads.windows);
+    set("stat-tip-m", s.downloads.mac);
+    document.querySelectorAll("[data-dl-count]").forEach(function (n) {
+      const c = s.downloads[n.getAttribute("data-dl-count")] || 0;
+      n.textContent = "已下载 " + fmt(c) + " 次";
+      n.hidden = false;
+    });
+  }
+  function api(body) {
+    const opt = body
+      ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }
+      : { cache: "no-store" };
+    return fetch("/api/stats", opt).then(r => r.ok ? r.json() : null).catch(() => null);
+  }
+  let counted = false;
+  try { counted = sessionStorage.getItem("fuxi_stat_visit") === "1"; } catch (e) {}
+  if (counted) {
+    api().then(render);
+  } else {
+    api({ event: "visit" }).then(function (s) {
+      if (!s) return;
+      try { sessionStorage.setItem("fuxi_stat_visit", "1"); } catch (e) {}
+      render(s);
+    });
+  }
+  window.__fuxiCountDownload = function (os) {
+    api({ event: "download", platform: os }).then(function (s) {
+      if (s) render(s);
+      else if (cur) { cur.downloads[os] = (cur.downloads[os] || 0) + 1; cur.downloads.total += 1; render(cur); }
+    });
+  };
+})();
 /* 桌面版下载：给 .dl-btn 加上 data-href 后自动变为可点击下载（未配置时仅显示“即将开放”提示） */
 (function () {
   document.querySelectorAll(".dl-btn").forEach(function (el) {
     const href = el.getAttribute("data-href");
     if (!href) return;
+    const os = el.getAttribute("data-os");
     const go = function () {
+      if (window.__fuxiCountDownload) window.__fuxiCountDownload(os);
       const a = document.createElement("a");
       a.href = href; a.download = href.split("/").pop();
       document.body.appendChild(a); a.click(); a.remove();
